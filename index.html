@@ -1,0 +1,888 @@
+<!doctype html>
+<html lang="ru">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>ОС — Подготовка к экзамену 2026</title>
+        <style>
+            :root {
+                --bg: #0d1117;
+                --surface: #161b22;
+                --surface2: #21262d;
+                --border: #30363d;
+                --accent: #58a6ff;
+                --accent2: #3fb950;
+                --text: #e6edf3;
+                --text2: #8b949e;
+                --red: #f85149;
+                --purple: #bc8cff;
+            }
+            * {
+                box-sizing: border-box;
+                margin: 0;
+                padding: 0;
+            }
+            body {
+                background: var(--bg);
+                color: var(--text);
+                font-family: "Segoe UI", system-ui, sans-serif;
+                font-size: 15px;
+                line-height: 1.6;
+            }
+            #app {
+                display: flex;
+                height: 100vh;
+                overflow: hidden;
+            }
+            #sidebar {
+                width: 240px;
+                min-width: 240px;
+                background: var(--surface);
+                border-right: 1px solid var(--border);
+                display: flex;
+                flex-direction: column;
+                overflow: hidden;
+                transition: transform 0.25s;
+            }
+            #main {
+                flex: 1;
+                overflow-y: auto;
+            }
+            #mobile-topbar {
+                display: none;
+            }
+            #drawer-overlay {
+                display: none;
+            }
+            #sidebar-header {
+                padding: 16px;
+                border-bottom: 1px solid var(--border);
+            }
+            #sidebar-header h1 {
+                font-size: 14px;
+                font-weight: 700;
+                color: var(--accent);
+                letter-spacing: 0.05em;
+                text-transform: uppercase;
+            }
+            #sidebar-header p {
+                font-size: 11px;
+                color: var(--text2);
+                margin-top: 2px;
+            }
+            #search-wrap {
+                padding: 10px 12px;
+                border-bottom: 1px solid var(--border);
+            }
+            #search {
+                width: 100%;
+                background: var(--bg);
+                border: 1px solid var(--border);
+                color: var(--text);
+                padding: 8px 10px;
+                border-radius: 6px;
+                font-size: 14px;
+                outline: none;
+            }
+            #search:focus {
+                border-color: var(--accent);
+            }
+            #topic-list {
+                overflow-y: auto;
+                flex: 1;
+            }
+            .topic-btn {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                padding: 11px 14px;
+                width: 100%;
+                background: none;
+                border: none;
+                color: var(--text2);
+                cursor: pointer;
+                font-size: 13px;
+                text-align: left;
+                border-left: 3px solid transparent;
+                transition: all 0.15s;
+            }
+            .topic-btn:hover {
+                background: var(--surface2);
+                color: var(--text);
+            }
+            .topic-btn.active {
+                background: var(--surface2);
+                color: var(--accent);
+                border-left-color: var(--accent);
+            }
+            .topic-badge {
+                margin-left: auto;
+                font-size: 11px;
+                background: var(--surface2);
+                padding: 1px 6px;
+                border-radius: 10px;
+                color: var(--text2);
+            }
+            .topic-btn.active .topic-badge {
+                background: rgba(88, 166, 255, 0.15);
+                color: var(--accent);
+            }
+            #progress-bar-wrap {
+                padding: 10px 14px;
+                border-top: 1px solid var(--border);
+            }
+            #progress-label {
+                font-size: 11px;
+                color: var(--text2);
+                margin-bottom: 5px;
+                display: flex;
+                justify-content: space-between;
+            }
+            #progress-bar {
+                height: 4px;
+                background: var(--surface2);
+                border-radius: 2px;
+            }
+            #progress-fill {
+                height: 4px;
+                background: var(--accent2);
+                border-radius: 2px;
+                transition: width 0.3s;
+                width: 0%;
+            }
+            #content {
+                max-width: 860px;
+                margin: 0 auto;
+                padding: 24px 32px;
+            }
+            .topic-header {
+                margin-bottom: 20px;
+                padding-bottom: 14px;
+                border-bottom: 1px solid var(--border);
+            }
+            .topic-header h2 {
+                font-size: 22px;
+                font-weight: 700;
+            }
+            .topic-header .range {
+                font-size: 13px;
+                color: var(--text2);
+                margin-top: 4px;
+            }
+            .q-card {
+                background: var(--surface);
+                border: 1px solid var(--border);
+                border-radius: 8px;
+                margin-bottom: 10px;
+                overflow: hidden;
+            }
+            .q-card.known {
+                border-color: var(--accent2);
+            }
+            .q-header {
+                display: flex;
+                align-items: flex-start;
+                gap: 10px;
+                padding: 13px 14px;
+                cursor: pointer;
+                user-select: none;
+                -webkit-tap-highlight-color: transparent;
+            }
+            .q-num {
+                font-size: 11px;
+                font-weight: 700;
+                color: var(--text2);
+                background: var(--surface2);
+                padding: 2px 7px;
+                border-radius: 4px;
+                white-space: nowrap;
+                margin-top: 2px;
+                flex-shrink: 0;
+            }
+            .q-title {
+                flex: 1;
+                font-size: 14px;
+                font-weight: 600;
+                line-height: 1.4;
+            }
+            .q-actions {
+                display: flex;
+                align-items: center;
+                gap: 6px;
+                flex-shrink: 0;
+            }
+            .btn-know {
+                background: none;
+                border: 1px solid var(--border);
+                color: var(--text2);
+                padding: 4px 10px;
+                border-radius: 5px;
+                font-size: 11px;
+                cursor: pointer;
+                transition: all 0.15s;
+                white-space: nowrap;
+                -webkit-tap-highlight-color: transparent;
+            }
+            .btn-know:hover,
+            .btn-know:active {
+                border-color: var(--accent2);
+                color: var(--accent2);
+            }
+            .q-card.known .btn-know {
+                background: rgba(63, 185, 80, 0.1);
+                border-color: var(--accent2);
+                color: var(--accent2);
+            }
+            .chevron {
+                color: var(--text2);
+                font-size: 11px;
+                transition: transform 0.2s;
+                flex-shrink: 0;
+                margin-top: 3px;
+            }
+            .q-card.open .chevron {
+                transform: rotate(90deg);
+            }
+            .q-body {
+                display: none;
+                padding: 0 14px 16px;
+                border-top: 1px solid var(--border);
+            }
+            .q-card.open .q-body {
+                display: block;
+            }
+            .q-body p {
+                margin-top: 10px;
+                color: #c9d1d9;
+                font-size: 14px;
+            }
+            .q-body ul,
+            .q-body ol {
+                margin-top: 8px;
+                padding-left: 20px;
+                color: #c9d1d9;
+                font-size: 14px;
+            }
+            .q-body li {
+                margin-top: 5px;
+            }
+            .q-body strong {
+                color: var(--accent);
+            }
+            .q-body em {
+                color: #ffa657;
+            }
+            .q-body .tip {
+                background: rgba(88, 166, 255, 0.08);
+                border-left: 3px solid var(--accent);
+                padding: 8px 12px;
+                border-radius: 0 6px 6px 0;
+                margin-top: 10px;
+                font-size: 13px;
+                color: var(--text2);
+            }
+            .q-body code {
+                background: var(--surface2);
+                padding: 1px 5px;
+                border-radius: 3px;
+                font-family: "Consolas", "Courier New", monospace;
+                font-size: 12px;
+                color: var(--purple);
+            }
+            .q-body pre {
+                background: var(--surface2);
+                padding: 10px 14px;
+                border-radius: 6px;
+                margin-top: 10px;
+                font-family: "Consolas", "Courier New", monospace;
+                font-size: 12px;
+                color: #79c0ff;
+                overflow-x: auto;
+                white-space: pre;
+                line-height: 1.5;
+            }
+            #controls {
+                display: flex;
+                gap: 8px;
+                margin-bottom: 14px;
+                flex-wrap: wrap;
+            }
+            .ctrl-btn {
+                background: var(--surface2);
+                border: 1px solid var(--border);
+                color: var(--text2);
+                padding: 6px 12px;
+                border-radius: 5px;
+                font-size: 12px;
+                cursor: pointer;
+                transition: all 0.15s;
+                -webkit-tap-highlight-color: transparent;
+            }
+            .ctrl-btn:hover,
+            .ctrl-btn:active {
+                color: var(--text);
+                border-color: var(--text2);
+            }
+            .ctrl-btn.active {
+                border-color: var(--accent);
+                color: var(--accent);
+                background: rgba(88, 166, 255, 0.08);
+            }
+            ::-webkit-scrollbar {
+                width: 6px;
+            }
+            ::-webkit-scrollbar-track {
+                background: transparent;
+            }
+            ::-webkit-scrollbar-thumb {
+                background: var(--border);
+                border-radius: 3px;
+            }
+            @media (max-width: 700px) {
+                #app {
+                    flex-direction: column;
+                    height: 100dvh;
+                }
+                #mobile-topbar {
+                    display: flex;
+                    align-items: center;
+                    gap: 10px;
+                    padding: 10px 14px;
+                    background: var(--surface);
+                    border-bottom: 1px solid var(--border);
+                    position: sticky;
+                    top: 0;
+                    z-index: 50;
+                    flex-shrink: 0;
+                }
+                #burger {
+                    background: none;
+                    border: none;
+                    color: var(--text);
+                    font-size: 20px;
+                    cursor: pointer;
+                    padding: 2px 6px;
+                    line-height: 1;
+                    -webkit-tap-highlight-color: transparent;
+                }
+                #topbar-title {
+                    flex: 1;
+                    font-size: 14px;
+                    font-weight: 700;
+                    color: var(--accent);
+                    white-space: nowrap;
+                    overflow: hidden;
+                    text-overflow: ellipsis;
+                }
+                #topbar-progress {
+                    font-size: 11px;
+                    color: var(--text2);
+                    white-space: nowrap;
+                }
+                #sidebar {
+                    position: fixed;
+                    top: 0;
+                    left: 0;
+                    bottom: 0;
+                    z-index: 100;
+                    width: 80vw;
+                    max-width: 300px;
+                    transform: translateX(-100%);
+                    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.5);
+                }
+                #sidebar.open {
+                    transform: translateX(0);
+                }
+                #drawer-overlay {
+                    display: block;
+                    position: fixed;
+                    inset: 0;
+                    z-index: 99;
+                    background: rgba(0, 0, 0, 0.6);
+                    opacity: 0;
+                    pointer-events: none;
+                    transition: opacity 0.25s;
+                }
+                #drawer-overlay.show {
+                    opacity: 1;
+                    pointer-events: all;
+                }
+                #main {
+                    flex: 1;
+                    overflow-y: auto;
+                    -webkit-overflow-scrolling: touch;
+                }
+                #content {
+                    padding: 14px 12px;
+                }
+                .topic-header h2 {
+                    font-size: 18px;
+                }
+                .q-header {
+                    padding: 14px 12px;
+                }
+                .q-body pre {
+                    font-size: 11px;
+                }
+                #search {
+                    font-size: 16px;
+                }
+                .topic-btn {
+                    padding: 14px 16px;
+                    font-size: 14px;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <div id="ov" onclick="closeSide()"></div>
+        <div id="app">
+            <div id="mobile-topbar">
+                <button id="burger" onclick="togSide()">☰</button>
+                <span id="mobile-topbar-title">ОС — Экзамен</span>
+                <span id="tp">0 / 122</span>
+            </div>
+            <div id="sidebar">
+                <div id="sidebar-header">
+                    <h1>ОС — Экзамен</h1>
+                    <p>122 вопроса · 7 тем</p>
+                </div>
+                <div id="search-wrap">
+                    <input
+                        id="search"
+                        type="text"
+                        placeholder="🔍 Поиск..."
+                        oninput="doSearch(this.value)"
+                    />
+                </div>
+                <div id="topic-list"></div>
+                <div id="progress-bar-wrap">
+                    <div id="progress-label">
+                        <span>Выучено</span><span id="pg">0 / 122</span>
+                    </div>
+                    <div id="progress-bar"><div id="progress-fill"></div></div>
+                </div>
+            </div>
+            <div id="main">
+                <div id="content">
+                    <div id="sr" style="display: none"></div>
+                    <div id="tc">
+                        <div class="topic-header">
+                            <h2 id="tt">Выбери тему</h2>
+                            <div class="range" id="tr"></div>
+                        </div>
+                        <div id="controls">
+                            <button class="ctrl-btn" onclick="expandAll()">
+                                Развернуть всё
+                            </button>
+                            <button class="ctrl-btn" onclick="collapseAll()">
+                                Свернуть всё
+                            </button>
+                            <button
+                                class="ctrl-btn"
+                                id="fu"
+                                onclick="togFilter()"
+                            >
+                                Только незнакомые
+                            </button>
+                        </div>
+                        <div id="qc"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <script>
+            const A = {
+                1: '<p>ОС — это <strong>системный слой между железом и программами</strong>. Управляет всеми ресурсами (CPU, RAM, диск, устройства) и даёт программам удобный интерфейс.</p><p>Без ОС каждый разработчик сам пишет код для прерываний, дисковых контроллеров, распределения памяти — невозможно масштабировать.</p><div class="tip">💡 Две роли: <strong>виртуальная машина</strong> (скрывает сложность железа за абстракциями) и <strong>менеджер ресурсов</strong> (справедливо делит ресурсы между программами).</div>',
+                2: '<p>ОС как <strong>виртуальная машина</strong> создаёт удобные абстракции поверх железа:</p><ul><li><strong>Файлы</strong> — вместо секторов диска и LBA-адресов</li><li><strong>Процессы</strong> — вместо голого CPU с регистрами</li><li><strong>Виртуальная память</strong> — вместо физических адресов RAM</li><li><strong>Сокеты</strong> — вместо сетевых карт и протоколов канального уровня</li><li><strong>Единый интерфейс к устройствам</strong> — <code>read()</code> читает и файл, и трубу, и сокет</li><li><strong>Переносимость</strong> — одна программа работает на разном железе через один API</li></ul><div class="tip">💡 Ты пишешь <code>open("file.txt")</code>, а не "читай сектор 2847 диска по LBA-адресу..." — это и есть виртуализация.</div>',
+                3: "<p>ОС как <strong>менеджер ресурсов</strong> выполняет шесть задач:</p><ul><li><strong>Планирование</strong> — кому, какой ресурс, когда и на сколько предоставить</li><li><strong>Распределение и выделение</strong> — выдать ресурс по запросу</li><li><strong>Учёт состояния</strong> — знать, кто что занимает прямо сейчас</li><li><strong>Освобождение</strong> — забрать ресурс и подготовить для следующего</li><li><strong>Защита и разграничение</strong> — один процесс не трогает ресурсы другого</li><li><strong>Разрешение конфликтов</strong> — двое хотят одно, кто-то должен подождать</li></ul>",
+                4: "<p>Win32 — программная платформа и API 32-битных Windows. Ключевые характеристики:</p><ul><li><strong>Вытесняющая многозадачность</strong> — ОС сама прерывает процессы по таймеру</li><li><strong>Многопоточность</strong> — несколько потоков в одном процессе</li><li><strong>Изолированные виртуальные адресные пространства</strong> — каждый процесс видит свои 4 GB</li><li><strong>Виртуальная память</strong> — линейное 32-битное пространство с поддержкой pagefile</li><li><strong>Событийная модель и GUI</strong> — оконная система, очередь сообщений</li><li><strong>Защита объектов через ACL</strong> — файлы, процессы, реестр защищены учётными записями</li><li><strong>Единый API</strong> — одинаковые вызовы для файлов, памяти, сети, устройств</li></ul>",
+                5: '<ul><li><strong>Кооперативная</strong> — программа сама добровольно отдаёт управление через <code>yield()</code> или блокирующий I/O. Зависла — встал весь компьютер. Windows 3.x, старый Mac OS.</li><li><strong>Вытесняющая</strong> — ОС сама прерывает процесс по timer interrupt. Зависший не парализует систему. Все современные ОС.</li></ul><pre>Кооперативная:\n  A ────────────────────yield()──── B ────────yield()──── A\n\nВытесняющая (таймер каждые q мс):\n  A ─────|────────|      B ─────|─────|      A ─────</pre><div class="tip">💡 В кооперативной — один плохой процесс кладёт систему. Во вытесняющей — нет.</div>',
+                6: '<ul><li><strong>Изолированные пространства</strong> — каждый процесс видит своё виртуальное пространство. Адрес 0x1000 у A и 0x1000 у B → разные физические страницы. Безопаснее, надёжнее.</li><li><strong>Единое пространство</strong> — все видят одну физическую память. Проще и быстрее, но один глюкнувший процесс может убить всю систему.</li></ul><pre>Изолированные:                   Единое:\nA: [0..4GB виртуальная]          A: [0..2GB физическая]\nB: [0..4GB виртуальная]          B: [2..4GB физическая]\n   ↓ разные физич. страницы         ↓ прямые физич. адреса</pre><div class="tip">💡 Упавший Chrome не убивает систему именно из-за изоляции.</div>',
+                7: "<p><strong>Виртуальная память</strong> — программа работает с виртуальными адресами, а MMU и ОС отображают их на физическую RAM или диск (swap).</p><pre>Программа: [VA 0x1000] [VA 0x2000] [VA 0x3000] [VA 0x4000]\n               ↓            ↓            ↓            ↓\nPageTable: [Frame 5]   [Frame 2]  [На диске]   [Frame 8]</pre><ul><li><strong>Изоляция</strong> — у каждого процесса своя таблица страниц</li><li><strong>Пространство больше RAM</strong> — неиспользуемые страницы в swap</li><li><strong>Защита</strong> — страницы R/W/X; попытка выполнить данные → исключение</li><li><strong>Demand paging</strong> — программа стартует мгновенно, страницы грузятся по мере обращения</li></ul>",
+                8: "<ul><li><strong>Интерактивные</strong> — диалог с пользователем в реальном времени. Главный критерий: <strong>минимальное время отклика</strong>. Задержка в секунды ощущается как зависание. Любой desktop, SSH-сессия.</li><li><strong>Пакетные</strong> — набор заданий выполняется без участия пользователя. Главный критерий: <strong>пропускная способность</strong> (jobs/hour). Отклик не важен. Научные расчёты, банковские проводки ночью.</li></ul>",
+                9: '<p>Программа <strong>не опрашивает</strong> (polling), а <em>регистрирует обработчики и спит</em> до события.</p><pre>Event Queue: [KeyPress][NetworkPacket][Timer][MouseClick]\n                  ↓           ↓          ↓         ↓\nDispatcher:  onKey()     onRecv()   onTimer()  onClick()\n</pre><ul><li>Между событиями — процесс не занимает CPU</li><li>Примеры: GUI (Windows message pump), Node.js, nginx (epoll)</li></ul><div class="tip">💡 Альтернатива: <code>while(true){ if(data) process(); }</code> — жрёт CPU даже когда делать нечего.</div>',
+                10: "<ul><li><strong>Управление процессами и потоками</strong> — создание, завершение, контекст, планирование, синхронизация</li><li><strong>Управление памятью</strong> — выделение/освобождение, трансляция адресов, виртуальная память, защита</li><li><strong>Файловая система и I/O</strong> — хранение файлов, каталоги, права, кэш, драйверы</li><li><strong>Безопасность</strong> — аутентификация, авторизация, аудит, квоты, шифрование</li><li><strong>API (системные вызовы)</strong> — интерфейс для приложений</li><li><strong>Пользовательский интерфейс</strong> — CLI или GUI</li></ul>",
+                11: "<p>Компонент управления процессами: создаёт/завершает процессы, хранит контекст (PCB), распределяет CPU, переключает состояния, обеспечивает синхронизацию.</p><p><strong>Диаграмма состояний:</strong></p><pre>\n      fork()                                          exit()\n[Новый] ──────► [Готов/Ready] ◄────── interrupt ──── [Выполнение/Running] ──► [Завершён]\n                    │                                        │\n                    └──── scheduler dispatch ────────────────┘\n                                                             │\n                                              wait(I/O, event, mutex)\n                                                             │\n                                                             ▼\n                                                   [Заблокирован/Blocked]\n                                                             │\n                                              событие наступило\n                                                             │\n                                                             ▼\n                                                       [Готов/Ready]\n</pre><ul><li><strong>Ready→Running</strong>: планировщик выбрал</li><li><strong>Running→Ready</strong>: квант истёк или вытеснён</li><li><strong>Running→Blocked</strong>: ждёт I/O / мьютекс / событие</li><li><strong>Blocked→Ready</strong>: событие наступило</li></ul>",
+                12: '<p><strong>Блокировка</strong> — перевод Running → Blocked, освобождая CPU. Причины:</p><ul><li>Ожидание I/O (чтение диска, данные из сети)</li><li>Ожидание мьютекса или семафора</li><li>Ожидание завершения дочернего процесса (<code>wait()</code>)</li><li>Ожидание таймера или сигнала</li></ul><p>Пока заблокирован — CPU ему <strong>не выделяется</strong>. Когда событие наступает → процесс в <strong>Ready</strong>.</p><div class="tip">💡 Именно поэтому веб-сервер обслуживает тысячи соединений: большинство процессов ждут сети, не занимая CPU.</div>',
+                13: '<p><strong>Прерывание</strong> — асинхронный сигнал, заставляющий CPU остановить текущую работу и выполнить обработчик (ISR).</p><pre>CPU выполняет инструкцию N...\n           │\n  сигнал прерывания\n           │\n  1. Завершает текущую инструкцию\n  2. Сохраняет контекст (PC, регистры, флаги) в стек/PCB\n  3. По таблице IDT находит адрес обработчика\n  4. Выполняет ISR\n  5. Восстанавливает контекст → продолжает с N+1\n     (или ОС переключает процесс)</pre><p><strong>Типы:</strong></p><ul><li><strong>Аппаратные</strong> — от устройств: клавиша, таймер, диск, сеть. Асинхронны.</li><li><strong>Программные исключения</strong> — деление на ноль, page fault. Синхронны.</li><li><strong>Syscall/trap</strong> — намеренный вызов ОС: <code>syscall</code>, <code>int 0x80</code></li></ul><div class="tip">💡 Без прерываний ОС не узнала бы что диск закончил запись — пришлось бы постоянно опрашивать (polling).</div>',
+                14: '<p>Процесс в <strong>Ready</strong>:</p><ul><li>Не ждёт I/O или событий</li><li>Все нужные данные в памяти</li><li>Готов выполняться немедленно — не хватает только CPU</li></ul><p>Стоит в <strong>очереди готовых (ready queue)</strong>. Планировщик выберет его, когда CPU освободится.</p><div class="tip">💡 Ready ≠ Running. На одном ядре Running только один процесс, но в Ready могут быть сотни.</div>',
+                15: "<p><strong>Планирование</strong> — выбор: <em>какой Ready-процесс получит CPU прямо сейчас, на сколько, и в каком порядке</em>.</p><p>Вызывается когда:</p><ul><li>Процесс заблокировался или завершился</li><li>Истёк квант (timer interrupt)</li><li>Появился более приоритетный процесс в Ready</li></ul>",
+                16: "<ul><li><strong>CPU Utilization</strong> — загрузка CPU (идеал: 100%)</li><li><strong>Throughput</strong> — процессов завершается в единицу времени</li><li><strong>Turnaround time</strong> — от запуска до завершения</li><li><strong>Waiting time</strong> — суммарное время в Ready-очереди</li><li><strong>Response time</strong> — до первого ответа (критично для интерактивных)</li><li><strong>Fairness</strong> — нет монополии, каждый получает разумную долю</li><li><strong>Deadlines</strong> — соблюдение сроков (RT-системы)</li></ul>",
+                17: "<ul><li><strong>Предсказуемость</strong> — поведение должно быть понятным и стабильным</li><li><strong>Малые накладные расходы</strong> — алгоритм сам не жрёт CPU</li><li><strong>Равномерная загрузка</strong> — и I/O, и CPU должны быть загружены</li><li><strong>Масштабируемость</strong> — работает при 10 и при 10 000 процессах</li><li><strong>Нет голодания</strong> — ни один процесс не ждёт CPU бесконечно</li><li><strong>Соблюдение временных ограничений</strong> — для RT-систем</li></ul>",
+                18: "<p>Параметры, которые использует планировщик. Делятся на <strong>системные</strong> (состояние системы) и <strong>процессные</strong>:</p><p><strong>Системные:</strong> число CPU и их загрузка, свободная RAM, число процессов в Ready.</p><p><strong>Параметры процесса:</strong></p><ul><li>Базовый приоритет, класс задачи, владелец</li><li>Время поступления в систему</li><li>Уже использованное CPU-время</li><li>Время ожидания в Ready</li><li>CPU Burst, I/O Burst</li><li>Deadline (для RT-систем)</li></ul>",
+                19: "<ul><li><strong>Долгосрочное (Job Scheduler)</strong> — решает, какие задания вообще допустить в систему. Контролирует степень мультипрограммирования. Вызывается <em>редко</em> — секунды/минуты.</li><li><strong>Среднесрочное (Swapper)</strong> — выгружает процессы в swap при нехватке RAM и загружает обратно. Частота — между двумя другими.</li><li><strong>Краткосрочное (CPU Scheduler)</strong> — выбирает из Ready кому дать CPU <em>прямо сейчас</em>. Вызывается каждые мс. Самый важный.</li></ul><pre>\nPool задач → [Долгоср.] → Ready Queue → [Краткоср.] → CPU\n                               ↑                          ↑\n                        [Среднеср.] ←── swap out ── Blocked\n                               └──────── swap in ─────────┘\n</pre>",
+                20: "<ul><li><strong>Вытесняющее</strong> — ОС принудительно останавливает поток по истечению кванта или при появлении более приоритетного. Процессы не могут захватить CPU навсегда. Все современные ОС.</li><li><strong>Кооперативное</strong> — поток выполняется пока сам не отдаст управление (блокировка, yield, завершение). Зависший парализует систему. Windows 3.x, некоторые RTOS.</li></ul>",
+                21: "<p><strong>Динамические</strong> — меняются в процессе работы. Краткосрочный планировщик опирается на них:</p><ul><li>Текущий динамический приоритет (aging — растёт от ожидания)</li><li>Время ожидания в Ready</li><li>Уже полученное CPU-время</li><li>Оставшееся время CPU burst (для SJF/SRTF)</li><li>Момент последнего запуска</li><li>Текущая загрузка всех CPU и длина Ready-очереди</li></ul>",
+                22: "<p><strong>Статические</strong> — задаются при создании, почти не меняются. Долгосрочный планировщик — допустить ли задание в систему:</p><ul><li>Базовый приоритет и класс задачи</li><li>Владелец и его права</li><li>Ожидаемая длительность</li><li>Максимальные требования к памяти и ресурсам</li><li>Deadline (для RT)</li><li>Конфигурация системы: число CPU, объём RAM</li></ul>",
+                23: '<ul><li><strong>Статические</strong> — известны заранее, не меняются. Описывают природу задачи. Для долгосрочных решений: пускать ли в систему, в какую очередь.</li><li><strong>Динамические</strong> — отражают текущее состояние, постоянно меняются. Для краткосрочных решений: кому дать CPU прямо сейчас.</li></ul><div class="tip">💡 Статические — "анкета при устройстве на работу". Динамические — "оценка по реальной производительности сегодня".</div>',
+                24: '<p><strong>FCFS</strong> — очередь FIFO. Кто первый пришёл — первым обслуживается. Обычно невытесняющий.</p><pre>Ready: [P1 10ms] [P2 2ms] [P3 1ms]\nGantt: | P1 (0-10) | P2 (10-12) | P3 (12-13) |\nОжидание: P1=0, P2=10, P3=12 → среднее=7.3ms</pre><p><strong>Плюсы:</strong> простота, нет голодания, малые накладные расходы.<br><strong>Минусы:</strong> <em>convoy effect</em> — один длинный процесс блокирует все короткие. Ужасен для интерактивных систем.</p><div class="tip">💡 Очередь в кассу: один покупатель с тележкой блокирует тех, у кого 1 товар.</div>',
+                25: "<p><strong>Round Robin</strong> — вытесняющий. Каждому процессу квант времени <em>q</em>, потом — в конец очереди.</p><pre>P1=10ms, P2=5ms, P3=3ms, q=4ms:\n| P1(0-4) | P2(4-8) | P3(8-11) | P1(11-15) | P2(15-17) | P1(17-19) |</pre><ul><li>Справедлив: все получают одинаковые кванты</li><li>Хорош для интерактивных — нет бесконечного ожидания</li><li>N процессов с квантом q → каждый ждёт не более (N-1)×q мс</li><li>Завершился раньше кванта → освобождает CPU досрочно</li></ul>",
+                26: "<p><strong>Квант (Time Quantum)</strong> — максимальный непрерывный промежуток CPU-времени за один запуск в RR.</p><ul><li>Реализован через аппаратный таймер — программируем на q мс, при срабатывании → timer interrupt</li><li>Типичные значения: <strong>10–100 мс</strong></li><li>Истёк → процесс принудительно вытесняется в конец Ready</li><li>Завершился или заблокировался раньше → CPU освобождается немедленно</li></ul>",
+                27: '<p><strong>CPU Burst</strong> — непрерывный период активного использования CPU без блокировки на I/O.</p><pre>Жизненный цикл: [CPU burst] → [I/O wait] → [CPU burst] → [I/O wait] → exit\n\nCPU-bound (расчёты):  [████ 50ms CPU] → [5ms disk] → [████ 60ms CPU]\nI/O-bound (браузер):  [2ms CPU] → [██ 30ms network] → [3ms CPU] → [██ 20ms disk]</pre><div class="tip">💡 Большинство интерактивных приложений — I/O-bound. Для них важно быстро получить CPU, обработать ввод и отдать обратно.</div>',
+                28: "<ul><li><strong>Маленький квант</strong> — много переключений контекста → накладные расходы растут, кэш сбрасывается. Но время отклика хорошее.</li><li><strong>Большой квант</strong> — RR → FCFS: convoy effect, плохой отклик.</li></ul><pre>q=1ms:   [switch][P1][switch][P2]... ← накладные расходы огромны\nq=1000ms: [P1──────────────][P2...] ← почти FCFS\nq=20ms:  [P1───][P2───][P3───]...   ← баланс ✓</pre><p><strong>Правило</strong>: ~80% CPU burst должны умещаться в один квант. Обычно 10–50 мс.</p>",
+                29: "<p><strong>SJF</strong> — выбирается процесс с наименьшим прогнозируемым CPU Burst. Минимизирует среднее время ожидания.</p><p><strong>Проблема</strong>: нужно знать burst заранее. Прогнозируют по истории:</p><pre>τ_{n+1} = α·t_n + (1-α)·τ_n    (α обычно 0.5)</pre><p><strong>Вытесняющий вариант — SRTF:</strong> если новый процесс имеет burst &lt; оставшегося у текущего → вытесняем текущего немедленно. Ещё оптимальнее, но возможно голодание длинных процессов.</p>",
+                30: '<p><strong>Гарантированное</strong>: N процессов → каждый получает 1/N CPU-времени (или весовую долю).</p><pre>K = T_факт / T_положено\n\nK &lt; 1.0 → получил меньше → повышаем приоритет\nK = 1.0 → идеал\nK &gt; 1.0 → получил слишком много → притормозить</pre><div class="tip">💡 Так работает Linux CFS: у каждого процесса "virtual runtime", запускается тот, у кого оно наименьшее.</div>',
+                31: "<p><strong>Приоритет</strong> — числовая мера важности процесса. Планировщик берёт из Ready с наивысшим приоритетом.</p><ul><li><strong>Статический</strong> — задаётся при создании (<code>nice</code> в Unix: -20..+19)</li><li><strong>Динамический</strong> — меняется: I/O-bound получают бонус, долгоожидающие — тоже (aging), CPU-hungry — понижаются</li></ul><p>В вытесняющей системе: появился более приоритетный в Ready → текущий немедленно вытесняется.</p>",
+                32: "<ul><li><strong>Важность задачи</strong> — системные процессы выше пользовательских</li><li><strong>Класс пользователя</strong> — root/admin выше обычных</li><li><strong>Интерактивность</strong> — GUI-программы выше фоновых</li><li><strong>I/O vs CPU-bound</strong> — I/O-bound обычно выше: быстро освобождают CPU</li><li><strong>Deadline и RT</strong> — реального времени выше всех</li><li><strong>Aging</strong> — чем дольше ждёт → тем выше, чтобы не голодал</li></ul>",
+                33: "<p><strong>Голодание (Starvation)</strong> — низкоприоритетные никогда не получают CPU.<br><em>Решение:</em> <strong>Aging</strong> — автоматически повышать приоритет пропорционально времени ожидания.</p><p><strong>Инверсия приоритетов:</strong></p><pre>Высокий H: ──────wait(mutex)──────────────────── H продолжает\n                       ↑\nСредний  M: ─────────────────── M занимает CPU ─────────────\n                       ↑\nНизкий   L: держит mutex────────────────────── L получит mutex только после M!</pre><p>Высокоприоритетный H ждёт мьютекс у L, но CPU занят M (средний). Средний блокирует высокий!<br><em>Решение:</em> <strong>Priority Inheritance</strong> — временно поднять приоритет L до уровня H.</p>",
+                34: "<p>Процессы делятся на <strong>фиксированные классы</strong>, у каждого своя очередь и алгоритм:</p><pre>Приоритет  Очередь              Алгоритм\n────────────────────────────────────────────\nВысокий    System/RT            FIFO / RR малый квант\nСредний    Interactive          RR средний квант\nНизкий     Background/Batch     FCFS / RR большой квант</pre><p>Правило: фиксированный приоритет очередей или фиксированные доли CPU (60/30/10%). Процесс при создании попадает в очередь и <em>остаётся навсегда</em>.</p>",
+                35: '<p>То же, но процессы <strong>перемещаются между уровнями</strong> по поведению:</p><pre>Q0 (приоритет высший, q=4ms):  ← новые процессы\n ↓ использовал весь квант\nQ1 (средний, q=8ms)\n ↓ использовал весь квант\nQ2 (низкий, FCFS)\n ↑ долго ждёт → повышаем (aging)</pre><p><strong>Автоматическая классификация:</strong></p><ul><li>I/O-bound (короткий burst) → <em>всплывают наверх</em>: не используют весь квант, не понижаются</li><li>CPU-bound (длинный burst) → <em>тонут вниз</em>: постоянно используют весь квант</li></ul><div class="tip">💡 Именно так работает большинство реальных ОС. Адаптируется без знания burst заранее.</div>',
+                36: '<ul><li><strong>Процесс</strong> — выполняемая программа со своим изолированным адресным пространством, ресурсами и контекстом. Создать/переключить дорого. "Контейнер ресурсов".</li><li><strong>Поток</strong> — последовательность выполнения внутри процесса. Разделяют: адресное пространство, код, данные, файлы. Свои: стек, регистры, PC. Создать/переключить дёшево.</li></ul><pre>Процесс A                         Процесс B\n┌──────────────────────┐          ┌──────────────────┐\n│ Адресное пространство │          │ Адрес. простр-во │\n│ ┌────────┐ ┌───────┐ │          │ ┌──────────────┐ │\n│ │Поток 1 │ │Поток2 │ │          │ │   Поток 1    │ │\n│ │Stack   │ │Stack  │ │          │ │   Stack      │ │\n│ │PC      │ │PC     │ │          │ │   PC         │ │\n│ └────────┘ └───────┘ │          │ └──────────────┘ │\n│ Общий код и данные   │          │ Свой код/данные  │\n└──────────────────────┘          └──────────────────┘</pre>',
+                37: "<p><strong>Контекст процесса</strong> — всё что нужно сохранить при вытеснении и восстановить при возобновлении. Хранится в PCB:</p><ul><li><strong>Регистры CPU</strong>: PC, SP, регистры общего назначения, флаги</li><li><strong>Память</strong>: таблицы страниц, маппинги</li><li><strong>Открытые ресурсы</strong>: таблица файловых дескрипторов, сокеты</li><li><strong>Безопасность</strong>: UID, GID, права</li><li><strong>Планирование</strong>: состояние, приоритет, CPU-время</li></ul><p>Переключение контекста = сохранить PCB одного + загрузить PCB другого. ~сотни наносекунд.</p>",
+                38: "<ul><li><strong>Race condition</strong> — результат зависит от порядка. Классика: два потока делают <code>counter++</code> одновременно.</li><li><strong>Deadlock</strong> — A держит R1, ждёт R2; B держит R2, ждёт R1. Оба стоят вечно.</li><li><strong>Starvation</strong> — поток вечно не получает ресурс.</li><li><strong>Livelock</strong> — активны, но не продвигаются (бесконечно уступают друг другу).</li><li><strong>Priority Inversion</strong> — низкоприоритетный блокирует высокоприоритетного.</li><li>Накладные расходы: переключение контекста, промахи кэша, сложность отладки.</li></ul>",
+                39: '<ul><li><strong>Чередование (Interleaving)</strong> — на одном ядре инструкции потоков перемежаются непредсказуемо.</li><li><strong>Перемешивание (Overlapping)</strong> — параллельно на разных ядрах.</li></ul><p><strong>Потерянное обновление (x=0, оба делают x++):</strong></p><pre>Правильно:             Проблемно (чередование):\nT1: read x=0           T1: read x=0\nT1: x+1=1              T2: read x=0  ← читает ДО записи T1\nT1: write x=1          T1: x+1=1\nT2: read x=1           T2: x+1=1\nT2: x+1=2              T1: write x=1\nT2: write x=2          T2: write x=1 ← потеряли обновление!\nРезультат: 2 ✓         Результат: 1 ✗</pre><div class="tip">💡 <code>x++</code> — три инструкции: read, add, write. Планировщик прерывает между любыми двумя.</div>',
+                40: '<p><strong>Синхронизация</strong> — согласование параллельных действий потоков.</p><ul><li><strong>Взаимное исключение</strong> — критическая секция выполняется только одним потоком. Защищает общие данные.</li><li><strong>Условная синхронизация</strong> — поток ждёт наступления условия (буфер не пуст, ресурс свободен).</li><li><strong>Упорядочивание</strong> — операции в нужном порядке (производитель кладёт прежде чем потребитель берёт).</li></ul><div class="tip">💡 Синхронизация не определяет заранее, кто войдёт первым — только гарантирует, что не оба одновременно.</div>',
+                41: "<p><strong>Thread-Safe объект</strong> — корректно работает при одновременных вызовах из нескольких потоков без внешней синхронизации.</p><p>Способы реализации:</p><ul><li><strong>Внутренний мьютекс</strong> — защищает всё состояние объекта</li><li><strong>Атомарные операции</strong> — CAS/atomic, без блокировок</li><li><strong>Неизменяемость</strong> — если объект не меняется после создания, синхронизация не нужна</li><li><strong>Thread-local</strong> — у каждого потока своя копия</li></ul><p>Примеры: <code>ConcurrentQueue</code> (.NET), <code>ConcurrentHashMap</code> (Java), <code>std::atomic</code> (C++).</p>",
+                42: "<ul><li><strong>Синхронное</strong> — вызывающий блокируется до результата. Просто, но поток простаивает. Пример: обычный <code>read()</code>.</li><li><strong>Асинхронное</strong> — вызов возвращается немедленно, результат придёт через callback/future/event. Поток не простаивает. Сложнее. Пример: <code>aio_read()</code>, Node.js I/O.</li></ul><pre>Синхронно:   ──запрос──|────────ждём─────────|──продолжение──\nАсинхронно:  ──запрос──|──другая работа──|──ответ получен──\n                         └─ I/O в фоне ──┘</pre>",
+                43: "<ul><li><strong>Mutex</strong> — взаимное исключение. Один владелец. Защита критической секции.</li><li><strong>Critical Section</strong> (Windows) — лёгкий mutex внутри одного процесса.</li><li><strong>Semaphore</strong> — счётчик: до N потоков одновременно. sem=1 ≈ mutex.</li><li><strong>Event / AutoResetEvent</strong> — сигнал о наступлении события.</li><li><strong>Condition Variable</strong> — ожидание условия вместе с mutex.</li><li><strong>Spinlock</strong> — busy-wait без засыпания. Для очень коротких ожиданий на многоядерных.</li><li><strong>Read-Write Lock</strong> — много читателей, но запись эксклюзивно.</li><li><strong>Барьер</strong> — не выпускает группу пока не придут все участники.</li></ul>",
+                44: "<p><strong>Модель работы с мьютексом:</strong></p><pre>Поток A:                        Поток B:\nlock(mutex)  ←──────┐           lock(mutex) ← БЛОКИРУЕТСЯ\n [критическая        │               ждёт...\n  секция]            │\nunlock(mutex) ───────┘           mutex свободен → Поток B просыпается\n                                 lock(mutex)\n                                  [критическая секция]\n                                 unlock(mutex)</pre><ul><li>Lock — атомарная операция: проверить и захватить</li><li>Если занят → поток уходит в Blocked, не жрёт CPU</li><li>Unlock — освобождает, будит одного из ожидающих</li><li>Гарантия освобождения: <code>finally</code> (Java), RAII (C++), <code>with</code> (Python)</li></ul>",
+                45: "<ul><li><strong>Deadlock</strong>: циклическое ожидание.<br>Решение: один порядок захвата ресурсов; try-lock с таймаутом.</li><li><strong>Starvation</strong>: несправедливый доступ.<br>Решение: fair locks (FIFO), aging.</li><li><strong>Livelock</strong>: активны, не продвигаются.<br>Решение: случайная задержка перед повтором.</li><li><strong>Priority Inversion</strong>: низкий держит ресурс нужный высокому.<br>Решение: Priority Inheritance.</li><li><strong>Низкая производительность</strong>: большие критические секции.<br>Решение: уменьшить секции, lock striping, атомарные операции.</li></ul>",
+                46: '<p><strong>Гармонически взаимодействующие потоки</strong> — каждый поток работает только с локальными данными, передавая их через явные транспортные примитивы.</p><ul><li>Нет разделяемого изменяемого состояния</li><li>Передача данных = одновременно синхронизация</li><li>Явные мьютексы в прикладном коде не нужны</li></ul><p>Паттерны: pipeline, actor model (Erlang/Akka), CSP (Go channels).</p><div class="tip">💡 Противоположность shared-memory подходу, где потоки дерутся за общий объект через мьютексы.</div>',
+                47: "<p>Примитивы: одновременно передают данные, синхронизируют и буферизируют.</p><ul><li><strong>Pipe</strong> — однонаправленный байтовый поток. <code>ls | grep</code></li><li><strong>Named Pipe (FIFO)</strong> — pipe с именем в ФС, для несвязанных процессов</li><li><strong>Message Queue</strong> — структурированные сообщения с типами (POSIX MQ)</li><li><strong>Shared Memory</strong> — общий участок RAM. Самый быстрый IPC, но нужна отдельная синхронизация</li><li><strong>Socket</strong> — двунаправленный, локально и по сети</li><li><strong>Channel</strong> (Go, CSP) — типизированный с блокировкой, идеален для гармоничных потоков</li><li><strong>Rendezvous</strong> — синхронная встреча двух потоков без буфера</li></ul>",
+                48: "<p>В event-driven системе всё состояние передаётся внутри событий/сообщений — нет разделяемого изменяемого состояния.</p><pre>Event Loop:\n  while True:\n    event = queue.get()    ← ждём событие (CPU свободен)\n    handler(event)         ← всё состояние в event, нет гонок</pre><p>Связь с гармоническими потоками:</p><ul><li><strong>Actor model</strong> (Erlang, Akka) — каждый актор = поток с личной очередью. Общается только через сообщения → нет race conditions.</li><li><strong>Pipeline</strong> — данные текут через каналы, синхронизация автоматически.</li></ul>",
+                49: "<p>Производитель кладёт в буфер (размер N), потребитель берёт. Нельзя класть в полный, брать из пустого.</p><pre>Семафоры:\n  mutex = 1    ← защита буфера\n  empty = N    ← свободных слотов\n  full  = 0    ← заполненных слотов\n\nПРОИЗВОДИТЕЛЬ:             ПОТРЕБИТЕЛЬ:\nitem = produce()           wait(full)      ← жди пока не пуст\nwait(empty)                wait(mutex)\nwait(mutex)                item = buffer.get()\nbuffer.put(item)           signal(mutex)\nsignal(mutex)              signal(empty)   ← слот освободился\nsignal(full)               consume(item)\n</pre><p><code>empty</code> — не переполнить. <code>full</code> — не читать из пустого. <code>mutex</code> — защита буфера.</p>",
+                50: "<p><strong>Lock-Free</strong> — атомарные операции вместо блокировок. Потоки никогда не засыпают:</p><ol><li>Читаем текущее состояние</li><li>Вычисляем новое локально</li><li>Пробуем опубликовать через CAS</li><li>CAS провалился (кто-то успел) → повторяем с шага 1</li></ol><p><strong>Гарантия прогресса системы</strong>: если один поток повторяет CAS — другой его выиграл и продвинулся. Нет deadlocks. Возможен starvation у конкретного потока.</p>",
+                51: "<p><strong>CAS (Compare-And-Swap)</strong> — атомарная инструкция процессора:</p><pre>CAS(*addr, expected, new_val):\n  АТОМАРНО:\n    if *addr == expected:\n      *addr = new_val\n      return true    ← успех\n    else:\n      return false   ← кто-то изменил раньше</pre><p><strong>Паттерн lock-free счётчика:</strong></p><pre>do {\n  old = counter;        // читаем\n  new = old + 1;        // вычисляем\n} while (!CAS(&counter, old, new)); // публикуем или повторяем</pre><ul><li>x86: <code>CMPXCHG</code></li><li>C++: <code>std::atomic::compare_exchange_strong()</code></li><li>Java: <code>AtomicInteger.compareAndSet()</code></li></ul>",
+                52: "<ul><li><strong>Блокирующие</strong>: не получил ресурс → поток уходит в Blocked, не жрёт CPU. Задержка на syscall sleep/wake. Нет starvation при fair locks. Хорошо для длительных ожиданий.</li><li><strong>Неблокирующие (Lock-Free/Spinlock)</strong>: поток крутится в цикле (busy-wait) или повторяет CAS. CPU тратится, но нет задержки на переключение. Хорошо для очень коротких ожиданий (наносекунды).</li></ul><pre>Блокирующий: [работа] → [sleep░░░░░░░░░░░] → [wake] → [работа]\n             CPU: ████░░░░░░░░░░░░░░░░░░░████\n\nSpinlock:    [работа] → [spin-spin-spin] → [работа]\n             CPU: ████████████████████████  ← быстрее но жрёт CPU</pre>",
+                53: "<p><strong>Загрузочный модуль</strong> — подготовленное компоновщиком представление программы, которое загрузчик размещает в памяти.</p><pre>┌────────────────────────────┐\n│  Заголовок (Header)        │  тип файла, точка входа, размеры секций\n├────────────────────────────┤\n│  .text (код)               │  машинные инструкции\n├────────────────────────────┤\n│  .data (инициализир. дан.) │  глобальные переменные с начальными значениями\n├────────────────────────────┤\n│  .bss (неинициализир.)     │  только размер, при загрузке → нули\n├────────────────────────────┤\n│  Таблица символов          │  для отладчика\n├────────────────────────────┤\n│  Таблица импорта/экспорта  │  зависимости от DLL/SO\n├────────────────────────────┤\n│  Таблица релокаций         │  где нужно настроить адреса\n└────────────────────────────┘</pre><p>Форматы: ELF (Linux), PE/COFF (Windows), Mach-O (macOS).</p>",
+                54: "<ol><li><strong>Создание процесса</strong> — PCB, PID</li><li><strong>Создание виртуального адресного пространства</strong></li><li><strong>Загрузка сегментов</strong> — .text, .data, .bss из файла в память</li><li><strong>Relocation</strong> — настройка адресозависимых частей под реальное расположение</li><li><strong>Динамическая компоновка</strong> — нахождение и загрузка DLL/SO</li><li><strong>Разрешение импортов</strong> — подстановка адресов внешних функций</li><li><strong>Установка прав страниц</strong> — код: R+X, данные: R+W, константы: R</li><li><strong>Инициализация стека и кучи</strong></li><li><strong>Передача управления</strong> — jump на main() / _start</li></ol>",
+                55: '<p>Модуль содержит <em>готовые абсолютные физические адреса</em> и грузится только по одному конкретному адресу.</p><ul><li>Загрузчик просто копирует код/данные — никакой настройки адресов</li><li>Предельно простая загрузка</li></ul><p><strong>Ограничения:</strong></p><ul><li>Две программы не запустить одновременно — адреса конфликтуют</li><li>Нельзя использовать с виртуальной памятью</li></ul><div class="tip">💡 Embedded системы с однозадачностью, ROM-загрузчики, COM-файлы MS-DOS.</div>',
+                56: "<p>Модуль содержит относительные адреса, загрузчик настраивает их под реальное место — программу можно загрузить куда угодно.</p><p><strong>Способы адресации:</strong></p><ul><li><strong>Базовая (с релокацией)</strong> — таблица релокаций указывает куда прибавить базовый адрес загрузки</li><li><strong>Base Register</strong> — CPU имеет базовый регистр; все адреса = base + смещение. При загрузке устанавливаем base.</li><li><strong>PC-relative (PIC)</strong> — все адреса = PC + константное смещение. Код работает где угодно без правок. Используется в .so / .dll</li><li><strong>Косвенная (GOT)</strong> — адреса внешних символов в таблице (GOT). При загрузке настраивается только таблица.</li></ul>",
+                57: "<ul><li><strong>Статическая (.a / .lib)</strong> — линкер копирует код в исполняемый файл. Самодостаточный. Обновить библиотеку → перекомпиляция. Несколько программ дублируют код в RAM.</li><li><strong>Динамическая (.so / .dll)</strong> — отдельный файл, загружается в RAM один раз, разделяется всеми. Обновил → все программы автоматически. Зависимость от наличия файла нужной версии.</li></ul><p><strong>Сходство</strong>: обе реализуют повторно используемый код, предоставляют API через заголовки.</p>",
+                58: "<pre>Шаг 1: Питание → CPU стартует с ROM-адреса (0xFFFFFFF0 на x86)\n\nШаг 2: BIOS/UEFI\n  → POST (проверка RAM, CPU, видео)\n  → Инициализация устройств\n  → Определение загрузочного устройства\n\nШаг 3: MBR (Legacy) или EFI-загрузчик (UEFI)\n  → BIOS читает первые 512 байт (MBR)\n  → Запускает первичный загрузчик (446 байт)\n\nШаг 4: Первичный загрузчик\n  → Находит активный раздел → грузит GRUB/BOOTMGR\n\nШаг 5: Вторичный загрузчик (GRUB)\n  → Меню выбора ОС\n  → Загружает ядро (vmlinuz) + initramfs\n\nШаг 6: Ядро ОС\n  → Память, MMU, планировщик, драйверы, корневая ФС\n\nШаг 7: init / systemd\n  → Системные сервисы → login-менеджер</pre>",
+                59: "<p><strong>Загрузочный монитор</strong> — программа в ROM/прошивке, первая запускается после включения, управляет загрузкой ОС.</p><p>Функции:</p><ul><li>Базовая инициализация железа (CPU, контроллеры, шины)</li><li>POST — проверка работоспособности</li><li>Предоставление базовых I/O-сервисов (экран, клавиатура) для загрузчика</li><li>Определение и выбор загрузочного устройства</li><li>Загрузка первичного загрузчика в RAM и передача управления</li><li>Иногда: PXE (сетевая загрузка), меню настройки</li></ul><p>Современная реализация: <strong>UEFI</strong> — более мощная и расширяемая замена BIOS.</p>",
+                60: "<p><strong>BIOS</strong> — прошивка в ROM/Flash на материнской плате. Первый код после включения питания.</p><p>Функции:</p><ul><li>POST и инициализация железа</li><li>Низкоуровневые I/O-сервисы через программные прерывания (INT 13h, INT 10h...)</li><li>Хранение настроек в CMOS (время, порядок загрузки)</li><li>Нахождение загрузочного устройства → запуск загрузчика ОС</li></ul><p>После загрузки ОС — не используется: ОС работает напрямую с железом через свои драйверы.</p><p>Современная замена: <strong>UEFI</strong> — поддерживает GPT, Secure Boot, имеет GUI.</p>",
+                61: "<p>BIOS предоставляет сервисы через программные прерывания <code>INT N</code>:</p><ul><li><strong>INT 13h</strong> — дисковые операции: чтение/запись секторов</li><li><strong>INT 10h</strong> — видеосервисы: текстовый режим, курсор, символы</li><li><strong>INT 16h</strong> — клавиатура: чтение символа, буфер</li><li><strong>INT 12h/15h</strong> — карта памяти: какие области доступны</li><li><strong>INT 14h</strong> — COM-порты</li><li><strong>INT 1Ah</strong> — системное время и дата</li></ul><p>Программа выставляет параметры в регистрах → вызывает INT N → BIOS обрабатывает → возвращает результат.<br>Современные ОС эти сервисы <em>не используют</em> — только загрузчик на ранних стадиях.</p>",
+                62: "<ul><li><strong>Boot Sector</strong> — первый 512-байтный сектор загрузочного тома. Содержит код и заканчивается сигнатурой <code>0x55AA</code>. BIOS проверяет сигнатуру перед передачей управления.</li><li><strong>Первичный загрузчик</strong> — код в бутсекторе MBR (446 байт). Задача: найти следующий загрузочный этап (GRUB stage 2) и передать управление.</li></ul><pre>MBR (512 байт):\n┌──────────────────────────────────────┐\n│ Код первичного загрузчика (446 байт) │ ← ищет активный раздел\n├──────────────────────────────────────┤\n│ Таблица разделов (64 байта, 4×16)    │ ← описание разделов\n├──────────────────────────────────────┤\n│ Сигнатура 0x55AA (2 байта)           │ ← BIOS проверяет это\n└──────────────────────────────────────┘</pre>",
+                63: '<p><strong>Bootstrap</strong> — самозапуск системы "с нуля" через цепочку загрузчиков нарастающей сложности.</p><p>Название: "pull oneself up by one\'s bootstraps" — поднять себя за шнурки ботинок.</p><pre>ROM/BIOS (крохотный)\n  └─ грузит ─→ MBR bootstrap (446 байт)\n                └─ грузит ─→ GRUB Stage 2 (мегабайты, умеет ФС, меню)\n                              └─ грузит ─→ Ядро ОС (мегабайты)\n                                            └─ запускает → init/systemd → ВСЯ СИСТЕМА</pre><p>Каждый уровень достаточно мал чтобы уместиться в предыдущем, но достаточно умён чтобы загрузить следующий.</p>',
+                64: "<p><strong>MBR (Master Boot Record)</strong> — первые 512 байт физического диска.</p><pre>Структура MBR:\n┌──────────────────────────────┐ Смещение\n│ Код первичного загрузчика    │ 0x000 (446 байт)\n├──────────────────────────────┤\n│ Запись раздела 1 (16 байт)   │ 0x1BE  ─┐\n│ Запись раздела 2 (16 байт)   │ 0x1CE   │ Таблица разделов\n│ Запись раздела 3 (16 байт)   │ 0x1DE   │ (4 раздела max)\n│ Запись раздела 4 (16 байт)   │ 0x1EE  ─┘\n├──────────────────────────────┤\n│ Сигнатура 0x55AA (2 байта)   │ 0x1FE\n└──────────────────────────────┘</pre><p>Каждая запись раздела: флаг активности, начало (LBA), размер, тип ФС.<br><strong>Ограничения</strong>: 4 раздела max, диск не более 2 TB. Замена: <strong>GPT</strong> с UEFI.</p>",
+                65: "<p><strong>Для пользователя:</strong> именованные файлы, CRUD-операции, иерархия каталогов, пути, атрибуты, права, ссылки, монтирование.</p><p><strong>В реализации:</strong> отображение логических файлов на блоки носителя, управление свободным пространством (bitmap), кэш (page cache), восстановление после сбоев (журнал).</p><p><strong>Структура раздела ext4:</strong></p><pre>| Boot block | Superblock | Group descriptors | Block bitmap |\n| Inode bitmap | Inode table | Data blocks ... | Journal |</pre><ul><li><strong>Superblock</strong> — параметры ФС: размер блока, число inode, свободных блоков</li><li><strong>Inode table</strong> — метаданные каждого файла</li><li><strong>Data blocks</strong> — содержимое файлов и каталогов</li><li><strong>Journal</strong> — журнал для восстановления</li></ul>",
+                66: '<p>Файл занимает <em>последовательный непрерывный диапазон блоков</em>. В каталоге: первый блок + длина.</p><pre>Диск: [AAAAAAA][BBBBB][свободно 3][CCCC][свободно 5]</pre><p><strong>Плюсы:</strong> максимальная скорость последовательного чтения, простой произвольный доступ (блок N = первый + N), минимум метаданных.<br><strong>Минусы:</strong> внешняя фрагментация после удалений, нужно знать размер заранее, расширение затруднено (нужно перемещать).</p><div class="tip">💡 CD/DVD-ROM — используется именно так: размер известен при записи, файлы не меняются.</div>',
+                67: "<p>Каждый блок = данные + указатель на следующий блок.</p><pre>Блок 5: [данные...][→ 6]\nБлок 6: [данные...][→ 12]\nБлок 12:[данные...][→ EOF]</pre><p><strong>Плюсы:</strong> нет внешней фрагментации, лёгкое расширение.<br><strong>Минусы:</strong> произвольный доступ медленный (нужно пройти цепочку от начала); часть блока под указатель; повреждён блок → потерян хвост файла.</p><p>По сравнению с непрерывным: лучше по фрагментации, хуже по произвольному доступу. FAT и inode это исправляют.</p>",
+                68: "<p>FAT — таблица вне блоков данных. Каждой ячейке кластера → следующий кластер (или EOF, или 0=свободен). В каталоге — только номер первого кластера.</p><pre>FAT-таблица (в RAM):\n  Кластер: 2    3    4    5    6    7\n  Значение: 3  EOF   -    6    7   EOF\nФайл B: кластер 5 → FAT[5]=6 → FAT[6]=7 → FAT[7]=EOF</pre><p><strong>Плюсы (vs связный список):</strong> FAT кэшируется в RAM → обход без чтений диска; нет накладных внутри блоков.<br><strong>Минусы (vs inode):</strong> FAT растёт с размером диска (на 2 TB — гигабайты); нет прав доступа в базовом FAT.</p>",
+                69: '<p>Каждому файлу — <strong>inode</strong>: структура с метаданными и указателями на блоки.</p><pre>inode:\n┌──────────────────────────────────┐\n│ Тип, права, UID, GID             │\n│ Размер, atime/mtime/ctime        │\n│ Счётчик жёстких ссылок          │\n├──────────────────────────────────┤\n│ 12 прямых указателей             │ → блоки данных\n│ Одиночный косвенный              │ → блок указателей → данные\n│ Двойной косвенный                │ → блок → блоки указателей → данные\n│ Тройной косвенный                │ → ещё один уровень\n└──────────────────────────────────┘</pre><p>В каталоге: <code>[имя файла → номер inode]</code>.<br><strong>Плюсы:</strong> inode загружаются только для открытых файлов; богатые метаданные; жёсткие ссылки; хорошее масштабирование.<br><strong>Минусы:</strong> для очень больших файлов нужна многоуровневая косвенность.</p><div class="tip">💡 Основа Linux: ext2/ext3/ext4. Номер inode — истинный ID файла.</div>',
+                70: "<p><strong>Способы реализации каталогов:</strong></p><ul><li>Линейный список — O(n) поиск. Просто.</li><li>Хэш-таблица — O(1) поиск. Linux dentry.</li><li>B-дерево / HTree — O(log n), для огромных каталогов (ext4 dir_index, NTFS).</li></ul><p><strong>Почему плохо хранить атрибуты в записи каталога:</strong></p><ul><li>Жёсткие ссылки → дублирование атрибутов + несогласованность</li><li>При смене владельца/прав нужно обновлять все записи</li><li>Переменная длина имени усложняет поиск</li></ul><p><strong>Правильно:</strong> каталог хранит только <code>[имя → inode_number]</code>. Атрибуты — в inode. Любые ссылки → один inode → всегда согласованы.</p>",
+                71: '<p><strong>dentry cache (Linux)</strong> — кэш пар <code>путь/имя → объект ФС</code> в RAM. Повторное открытие <code>/home/mike/projects/main.c</code> — всё из кэша, без диска.</p><p><strong>Хэш-таблица в каталоге</strong> — при большом числе файлов хэш имени → сразу нужная запись O(1) вместо линейного прохода O(n).</p><pre>Без оптимизаций: open("/home/mike/file.txt") → 3 чтения каталогов с диска\nС dcache:        open("/home/mike/file.txt") → всё из RAM ✓</pre>',
+                72: "<p>Жёсткие ссылки позволяют одному файлу быть видимым из нескольких каталогов → структура превращается в <strong>DAG</strong> вместо дерева.</p><pre>      /\n     ├── home/mike/docs/report.txt ────────┐\n     └── shared/report.txt ────────────────┘  оба → inode #1234</pre><ul><li>Все имена → один inode → одни данные</li><li>inode хранит <em>счётчик ссылок</em>; данные удаляются когда счётчик = 0</li></ul><p><strong>Ацикличность критична</strong>: цикл → <code>find /</code> и <code>du</code> зависнут в бесконечном обходе.</p>",
+                73: '<p><strong>Hard link</strong> — дополнительная запись каталога с тем же номером inode.</p><pre>ls -li:\n1234 -rw-r--r-- 2 mike mike 1024 /home/mike/original.txt\n1234 -rw-r--r-- 2 mike mike 1024 /shared/copy.txt\n     ↑ счётчик ссылок = 2, ↑ одинаковый inode</pre><ul><li>Нет понятия "оригинал" — все имена равноправны</li><li>Удаление одного имени: link_count-- в inode; данные удаляются только при link_count=0 И нет открытых дескрипторов</li></ul><p><strong>Ограничения:</strong></p><ul><li>Нельзя на <em>каталоги</em> — создало бы цикл в DAG</li><li>Нельзя между разными ФС — номера inode уникальны только внутри одной ФС</li></ul>',
+                74: '<p><strong>Symlink</strong> — отдельный файл, содержащий строку с путём к цели. ОС разыменовывает автоматически.</p><pre>/shortcuts/docs → /home/mike/documents/\n                  ↑ ОС следует по ссылке при каждом доступе</pre><p><strong>Плюсы vs hard link:</strong></p><ul><li>Можно на каталоги</li><li>Можно между разными ФС</li><li><code>ls -l</code> показывает <code>→ target</code></li></ul><p><strong>Ограничения:</strong></p><ul><li><strong>Dangling symlink</strong> — цель удалена → ссылка "висит", доступ → ошибка</li><li>Чуть медленнее — лишний цикл разыменования</li><li>Возможны циклы → ядро ограничивает (Linux: 40 разыменований)</li></ul>',
+                75: '<p>Запись файла требует нескольких операций. Питание отключилось в середине → ФС сломана.</p><pre>Без журнала:                    С журналом:\nначинаем запись                 1. Пишем в журнал: "собираюсь изменить X, Y, Z"\nменяем блок данных              2. Commit record в журнале\n← ПИТАНИЕ ОТКЛЮЧИЛОСЬ          3. Реальные изменения X, Y, Z\n   ФС несогласована!            4. Отмечаем транзакцию завершённой\n   fsck на весь диск            ← ПИТАНИЕ ОТКЛЮЧИЛОСЬ здесь\n   (часы!)                      При загрузке: просматриваем журнал →\n                                незавершённые → откатываем/доделываем\n                                Восстановление за секунды!</pre><p>Журнал — кольцевая область на диске. Запись освобождается когда транзакция зафиксирована и данные записаны.</p>',
+                76: '<p><strong>Преимущества:</strong> быстрое восстановление (секунды вместо часов), ФС всегда согласована, не нужен fsck на весь диск при каждой загрузке.</p><p><strong>Атомарность транзакции</strong> — группа операций либо выполняется <em>полностью</em>, либо <em>вообще не выполняется</em>. Нет промежуточных состояний. Пример: переименование файла — удалить старую запись + добавить новую. Либо оба действия, либо ни одно.</p><p><strong>Идемпотентность</strong> — операция при повторном применении даёт тот же результат. При восстановлении не знаем, применилась ли операция → применяем снова → безопасно.</p><pre>Идемпотентная: write(block42, "data") — повтор не меняет результат\nНЕ идемпотентная: counter++ — каждый раз разный результат</pre>',
+                77: '<p><strong>VFS (Virtual File System)</strong> — абстрактный слой ядра между системными вызовами и конкретными ФС.</p><pre>Приложение:    open()  read()  write()  stat()\n                        ↓ системный вызов\n              ┌──────────────────────────────────┐\n              │     VFS (единый интерфейс)        │\n              │  объекты: inode, dentry, file     │\n              └──────────┬─────────────────────── ┘\n          ┌──────────────┼───────────────────────┐\n          ↓              ↓                       ↓\n       ext4           FAT32                 procfs/sysfs\n       (диск)         (USB)                (/proc, /sys)</pre><div class="tip">💡 В Linux всё — файл: диски (<code>/dev</code>), процессы (<code>/proc</code>), настройки ядра (<code>/sys</code>), сокеты — всё через VFS.</div>',
+                78: "<ul><li><strong>Разделение логических и физических адресов</strong> — программа работает с виртуальными, MMU транслирует в физические</li><li><strong>Учёт свободного/занятого</strong> — bitmap или free list</li><li><strong>Непрерывное размещение</strong> — фиксированные или динамические разделы</li><li><strong>Сегментация</strong> — логические области переменного размера (код, стек, данные)</li><li><strong>Страничная организация</strong> — одинаковые блоки, таблица отображения, нет внешней фрагментации</li><li><strong>Swapping и виртуальная память</strong> — временное хранение страниц на диске</li><li><strong>Принцип локальности</strong> — держим в RAM рабочее множество активно используемых страниц</li></ul>",
+                79: "<ul><li>Выделение блоков памяти по запросам (<code>malloc → brk/mmap</code>)</li><li>Освобождение и повторное использование памяти</li><li>Учёт занятых и свободных областей</li><li>Настройка таблиц страниц при загрузке и выполнении</li><li>Трансляция виртуальных адресов (совместно с MMU)</li><li>Защита: биты R/W/X в PTE, запрет доступа между процессами</li><li>Совместное использование: shared memory, shared libraries</li><li>Поддержка виртуальной памяти: page fault, загрузка/выгрузка страниц</li><li>Отображение файлов в память (<code>mmap</code>)</li></ul>",
+                80: '<p>ОЗУ заранее делится на N разделов фиксированных размеров. Каждый процесс — в один раздел целиком.</p><pre>ОЗУ:\n┌──────────────────┐\n│  ОС (ядро)       │\n├──────────────────┤ 64 MB\n│  Раздел 1 (4 MB) │ ← Процесс A (2 MB занимает 4 MB раздела)\n├──────────────────┤ 68 MB\n│  Раздел 2 (8 MB) │ ← Процесс B (7 MB)\n├──────────────────┤ 76 MB\n│  Раздел 3 (8 MB) │ ← свободен\n├──────────────────┤ 84 MB\n│  Раздел 4 (16MB) │ ← свободен\n└──────────────────┘ 100 MB</pre><p>Учёт: битовая карта "свободен/занят" для каждого раздела. Разделы могут быть одинаковыми или разного размера.</p>',
+                81: "<p><strong>Плюсы:</strong> предельно простая реализация; быстрые выделение и освобождение; нет внешней фрагментации.<br><strong>Минусы:</strong></p><ul><li><strong>Внутренняя фрагментация</strong> — процесс 1 MB занимает раздел 16 MB; 15 MB потеряно</li><li>Ограниченная степень многозадачности — одновременно процессов не больше числа разделов</li><li>Нельзя запустить процесс больше максимального раздела</li><li>Неэффективно при разбросе размеров процессов</li></ul>",
+                82: '<ul><li><strong>First Fit</strong> — первый подходящий с начала. Быстро. Фрагментирует начало списка.</li><li><strong>Next Fit</strong> — First Fit, но с места предыдущего выделения (кольцевой обход). Равномернее.</li><li><strong>Best Fit</strong> — наименьший подходящий. Меньше потерь, но создаёт много мелких остатков и медленнее.</li><li><strong>Worst Fit</strong> — наибольший. Остаток крупнее — потенциально полезен. Разрушает большие блоки.</li></ul><div class="tip">💡 На практике First Fit и Next Fit обычно лучше Best Fit по реальной производительности.</div>',
+                83: "<p><strong>Swapping</strong> — при нехватке RAM <em>весь образ процесса</em> переносится на диск.</p><pre>ОЗУ перегружена:\n  Процесс C редко используется → swap out → образ на диск\n  Освобождённая RAM → новому процессу D\n\nНужен C снова:\n  → swap in → загрузить весь образ с диска</pre><p><strong>Отличие от страничной VM:</strong></p><ul><li>Swapping: единица = весь процесс (MB) → медленно, большая задержка</li><li>Paging: единица = одна страница (4 KB) → намного быстрее и гибче</li></ul>",
+                84: "<p>Каждый процесс получает непрерывный блок <em>нужного</em> размера. Размеры разделов не фиксированы.</p><pre>Начало:     [СВОБОДНО 100 MB]\nПосле A:    [A 30MB][СВОБОДНО 70MB]\nПосле B:    [A 30MB][B 25MB][СВОБОДНО 45MB]\nA завершился: [СВОБОДНО 30MB][B 25MB][СВОБОДНО 45MB]\n              → coalescing → [СВОБОДНО 30MB][B 25MB][СВОБОДНО 45MB]\n              (если B между ними — объединить нельзя, внешняя фрагментация!)</pre><p>При выделении: ищем блок ≥ N, разбиваем. При освобождении: возвращаем + <strong>объединяем (coalescing)</strong> с соседними свободными.</p>",
+                85: "<ul><li><strong>Внешняя</strong> — суммарно памяти достаточно, но нет непрерывного куска. Возникает при динамическом выделении разного размера.<pre>[Занято][FREE 4K][Занято][FREE 6K]\nЗапрос 8K → ОШИБКА, хотя суммарно 10K свободно!</pre></li><li><strong>Внутренняя</strong> — выделен блок, но часть не используется. Возникает при фиксированных блоках.<pre>Запрос 1025 байт → выдаём 2048 (степень 2) → 1023 байта потеряно внутри</pre></li></ul>",
+                86: "<p>При выделении N байт:</p><ol><li>Ищет блок ≥ N по стратегии (First/Best/Next Fit)</li><li>Если блок &gt; N + минимальный остаток: делит на два (N процессу, остаток в free list)</li><li>Если ≈ N: отдаёт весь (избегаем крошечных бесполезных фрагментов)</li></ol><p>При освобождении:</p><ol><li>Возвращает блок в free list</li><li><strong>Coalescing</strong>: проверяет соседей, если свободны — объединяет</li><li>Иногда <strong>compaction</strong> — перемещает занятые блоки в начало (дорого)</li></ol>",
+                87: '<p><strong>Paging</strong>: физическая RAM → <em>кадры (frames)</em> фиксированного размера; виртуальное пространство → <em>страницы (pages)</em> того же размера. Таблица страниц: виртуальная страница → физический кадр.</p><pre>Виртуальное     PageTable        Физическая память\n┌──────────┐    ┌─────┬──────┐   ┌──────────┐\n│ Page 0   │→   │  0  │ Frm9 │→  │ Frame 2  │ ← другой процесс\n│ Page 1   │→   │  1  │ Frm2 │→  │ Frame 3  │ ← что-то ещё\n│ Page 2   │→   │  2  │ disk │   │ ...      │\n│ Page 3   │→   │  3  │ Frm7 │→  │ Frame 7  │\n└──────────┘    └─────┴──────┘   │ Frame 9  │\n                                  └──────────┘</pre><div class="tip">💡 Страницы одного процесса физически несмежны. Нет внешней фрагментации!</div>',
+                88: "<ul><li><strong>Страница</strong> — блок фиксированного размера (4 KB) без смысловой нагрузки. Единица обмена RAM↔диск. Виртуальная страница → физический кадр.</li><li><strong>Сегмент</strong> — логически значимая область переменного размера: код, стек, данные, heap. Адрес = номер сегмента + смещение. Несёт смысл о типе данных.</li></ul><p>Комбинация: <strong>сегментно-страничная</strong> — сначала через сегментный дескриптор, затем через таблицу страниц. Так работает x86 в защищённом режиме (Linux почти не использует сегментацию).</p>",
+                89: "<pre>Виртуальный адрес: [ номер страницы p | смещение d ]\n                             │\n                   ┌─────────▼──────────┐\n                   │   Проверяем TLB    │\n                   └────┬──────────┬───┘\n                    hit           miss\n                        │           │\n                        │    ┌──────▼──────────────┐\n                        │    │   Таблица страниц    │\n                        │    │   PageTable[p] = PTE │\n                        │    └──────┬───────────────┘\n                        │    P=1?   │\n                        │  ┌────────┴────────┐\n                        │ YES               NO\n                        │  │           PAGE FAULT\n                        │ frame f           ↓\n                        │  │        Обработчик ОС\n                   ┌────▼──▼─────────────────────────┐\n                   │ ФА = frame * page_size + d       │\n                   └──────────────────────────────────┘</pre><p>TLB hit: ~1 такт. TLB miss + таблица: ~100 тактов. При хорошей локальности hit rate ~99%.</p>",
+                90: "<p><strong>PTE (Page Table Entry)</strong> — запись в таблице страниц для одной страницы.</p><pre>PTE (x86, 32-бита):\n 31         12 11 10 9 8 7 6 5 4 3 2 1 0\n ┌──────────┬──┬──┬─┬─┬─┬─┬─┬─┬─┬─┬─┬─┐\n │Frame Num │G │PS│D│A│C│W│U│R│─│─│─│P│\n └──────────┴──┴──┴─┴─┴─┴─┴─┴─┴─┴─┴─┴─┘</pre><ul><li><strong>P (Present)</strong> — 1: в RAM, 0: на диске → page fault</li><li><strong>R/W</strong> — 0: только чтение, 1: чтение и запись</li><li><strong>U/S</strong> — пользовательский или системный режим</li><li><strong>A (Accessed)</strong> — MMU ставит 1 при обращении. Используется Clock-алгоритмом.</li><li><strong>D (Dirty)</strong> — страница изменена → нужно записать на диск при выгрузке</li><li><strong>Frame Number</strong> — номер физического кадра (биты 31-12)</li></ul>",
+                91: "<pre>1. CPU генерирует виртуальный адрес VA = [p | d]\n\n2. MMU → TLB:\n   ├─ HIT → frame f → ФА = f*4KB + d → доступ к RAM ✓\n   └─ MISS:\n3.    Читаем PTE = PageTable[p] из RAM\n4.    P = 1? → frame f, обновляем TLB → ФА = f*4KB + d → доступ ✓\n              устанавливаем A=1 в PTE\n      P = 0? → PAGE FAULT:\n5.         ОС ловит исключение\n6.         Ищем свободный кадр (из пула)\n           Нет свободного → выбираем жертву (Clock/LRU)\n           Если жертва D=1 → записываем на диск\n7.         Загружаем нужную страницу с диска в свободный кадр\n8.         PTE: P=1, frame=N, A=0, D=0\n9.         Обновляем TLB\n10.        Повторяем прерванную инструкцию</pre>",
+                92: '<p><strong>Пул свободных страниц</strong> — резерв физических кадров для немедленной выдачи при page fault.</p><ul><li>Page fault требует кадр прямо сейчас</li><li>Пул не пуст → выдаём мгновенно</li><li>Пуст → ищем жертву, выгружаем на диск → большая задержка I/O</li></ul><p>ОС в фоне поддерживает пул: <strong>kswapd</strong> (Linux) просыпается когда пул опускается ниже порога и заблаговременно вытесняет страницы.</p><ul><li>Чистые (D=0) → просто освобождаем, не пишем на диск</li><li>Грязные (D=1) → ставим в очередь записи, потом освобождаем</li></ul><div class="tip">💡 Проактивно, не реактивно: не ждём когда память закончится, поддерживаем запас заранее.</div>',
+                93: "<ul><li>Изолированные адресные пространства — своя таблица у каждого процесса</li><li>Несмежное физическое размещение — страницы в любых кадрах</li><li><strong>Нет внешней фрагментации</strong> — кадры одинаковые, любой подходит</li><li>Минимальная внутренняя — только в последней странице (~2 KB в среднем)</li><li>Защита R/W/X через биты в PTE</li><li>Shared Pages — несколько процессов отображают один физический кадр (shared libs, IPC)</li><li>Demand Paging — страницы грузятся по требованию</li><li>Требует TLB — иначе каждый доступ к памяти = 2 обращения к RAM</li></ul>",
+                94: '<p>Программа видит <em>большое непрерывное адресное пространство</em>, физически реализованное через комбинацию RAM и диска.</p><pre>Программа думает:       Реальность:\n┌─────────────────┐    ┌────────────────────────────────────┐\n│ Page 0 (код)    │ →  │ Frame 15 в RAM                     │\n│ Page 1 (код)    │ →  │ Frame 3 в RAM                      │\n│ Page 2 (данные) │ →  │ Sector 2048 в swap (на диске)      │\n│ Page 3 (стек)   │ →  │ Frame 22 в RAM                     │\n│ Page 4 (heap)   │ →  │ Sector 4096 в swap                 │\n└─────────────────┘    └────────────────────────────────────┘</pre><p>В RAM — только <strong>рабочее множество</strong>. Остальное в swap. При обращении к "дисковой" странице → page fault → автоматическая загрузка.</p>',
+                95: "<pre>CPU → VA [p | d]\n     │\n  MMU/TLB\n  hit │    miss\n     │      │\n  frame   PageTable\n     │      P=1 → frame\n     │      P=0 → PAGE FAULT\n     │                │\n  ФА = frame*4K+d    Обработчик ОС\n     │               1. Найти свободный кадр\n  RAM               2. Нет → вытеснить жертву\n     ↓                    D=1 → записать на диск\n  данные             3. Загрузить страницу с диска\n                     4. PTE: P=1, frame=N\n                     5. TLB update\n                     6. Retry команды CPU</pre>",
+                96: "<p><strong>Задачи при страничном обмене:</strong></p><ul><li><strong>Fetch Policy</strong>: demand paging (по требованию) или prepaging (заранее)</li><li><strong>Placement</strong>: в какой кадр загрузить</li><li><strong>Replacement</strong>: какую страницу выгнать при нехватке кадров</li><li><strong>Cleaning</strong>: когда записывать грязные страницы на диск</li><li><strong>Управление пулом</strong>: сколько кадров держать в резерве</li></ul><p><strong>На производительность больше всего влияют:</strong></p><ul><li><strong>Алгоритм замены</strong> — плохой выбор жертвы → частые повторные page faults</li><li><strong>Thrashing</strong> — рабочее множество &gt; RAM → 90%+ времени на подкачку, полезная работа стоит.<br>Решение: уменьшить степень мультипрограммирования.</li></ul>",
+                97: "<ul><li><strong>Swapping</strong>: весь процесс целиком на диск/из диска. Большие задержки — нужно загрузить всё прежде чем продолжить. Проще.</li><li><strong>Страничная VM</strong>: отдельные страницы (4 KB). Процесс работает с частью страниц в RAM. Гранулярнее, быстрее, грузит только то что нужно.</li></ul><pre>Swapping: [Весь A в RAM] ↔ [Весь A на диске]\nPaging:   [Page0 A][Page2 A] в RAM\n          [Page1 A][Page3 A] на диске → грузим только нужную</pre>",
+                98: "<p>Идеальная жертва — страница, к которой дольше всего не будут обращаться. Критерии отбора:</p><ul><li><strong>A=0 (Accessed=0)</strong> — к странице не обращались с последнего сброса бита</li><li><strong>D=0 (Dirty=0)</strong> — не изменялась → не нужно писать на диск (быстрее)</li><li>Вне рабочего множества процесса</li><li>Не закреплена ядром (kernel pages, DMA buffers нельзя трогать)</li><li>Не разделяется критически (shared lib используемая 10 процессами — плохая жертва)</li></ul>",
+                99: "<ul><li><strong>OPT</strong>: та что дольше всего не нужна в будущем. Оптимально, нереализуемо. Эталон.</li><li><strong>FIFO</strong>: самая давно загруженная. Просто. <strong>Аномалия Белади</strong>: больше кадров → больше page faults!</li><li><strong>LRU</strong>: давно не использовавшаяся. Близко к OPT, дорого реализовывать точно.</li><li><strong>NRU</strong>: классификация по парам битов (A, D), выгоняем класс с наименьшими.</li><li><strong>Clock (Second Chance)</strong>: практичное приближение LRU (см. вопрос 101).</li><li><strong>WSClock</strong>: улучшенный Clock с учётом рабочего множества.</li></ul>",
+                100: "<p>Выгоняем страницу, к которой <strong>дольше всего не обращались</strong>. Принцип локальности: давно не нужна → скорее всего не понадобится.</p><p><strong>Точная реализация</strong>: timestamp или позиция в списке при каждом обращении. Миллионы обращений/сек → огромные накладные расходы.</p><p><strong>Приближения (используются реально):</strong></p><ul><li>Бит A — MMU ставит A=1 при доступе; ОС периодически читает и сбрасывает</li><li>Счётчики обращений (сдвиговые регистры с битом A)</li><li>Clock-алгоритм — самое популярное практичное решение</li></ul>",
+                101: '<p><strong>Clock (Second Chance)</strong> — даём каждой странице "второй шанс".</p><pre>Кольцевой буфер страниц, стрелка часов:\n        ↓ стрелка\n→ [A:R=1] → [B:R=0] → [C:R=1] → [D:R=0] → ...\n             ↑ жертва!              ↑ следующая\n\nАлгоритм:\n1. Смотрим страницу под стрелкой\n2. R=1? → сбросить R=0, двинуть стрелку (второй шанс)\n3. R=0? → ЖЕРТВА! Выгружаем.</pre><p>Логика: если страница не использовалась за целый оборот стрелки → давно не нужна.<br><strong>Улучшенный Clock</strong> учитывает (R, D): сначала ищем R=0, D=0 (не использовалась, чистая — идеально).</p>',
+                102: "<pre>1. ОС создаёт виртуальное адресное пространство\n2. Таблица страниц: все записи P=0 (страниц в RAM нет)\n3. Маппинг: страницы .text → смещения в ELF-файле\n            страницы .data → смещения в файле\n            стек → будут созданы нулевые страницы\n4. PC = адрес точки входа (main/_start)\n5. ПЕРВАЯ ИНСТРУКЦИЯ → Page Fault! (код не в RAM)\n6. ОС загружает страницу из ELF → P=1 → продолжаем\n7. Следующий fault → следующая страница...\n</pre><p><strong>Demand paging</strong>: лениво, только то что реально нужно.</p><ul><li>Программа стартует мгновенно (не ждём загрузки всего файла)</li><li>Если функция не вызвана — её страница никогда не загружается</li></ul>",
+                103: "<ul><li><strong>Внешняя</strong>: свободная память разбита на несмежные куски. Суммарно хватает, непрерывного куска нет. При динамическом выделении.<pre>[Занято][FREE 4K][Занято][FREE 6K]\nЗапрос 8K → ОШИБКА, хотя суммарно 10K!</pre></li><li><strong>Внутренняя</strong>: неиспользуемое место внутри выделенного блока. При фиксированных блоках.<pre>Запрос 1025 байт → выдаём 2048 → 1023 байта заперто внутри</pre></li></ul>",
+                104: '<ul><li><strong>Coalescing</strong>: при освобождении объединять с соседними свободными. Устраняет фрагментацию локально.</li><li><strong>Compaction</strong>: переместить занятые блоки в начало, объединить всё свободное. Дорого (нужно остановить или обновить все указатели).</li><li><strong>Страничная организация</strong>: полностью устраняет внешнюю фрагментацию.</li><li><strong>Buddy System</strong>: блоки степеней 2. Легко объединять "напарников".</li><li><strong>Slab / Pool аллокаторы</strong>: для объектов одного типа. Нет ни внешней, ни внутренней фрагментации. Используется в ядре Linux для inode, PCB и т.д.</li></ul>',
+                105: "<p>Стратегии: First Fit, Best Fit, Worst Fit, Next Fit (см. вопрос 82).</p><p><strong>Next Fit (First Fit с кольцевым буфером):</strong></p><pre>First Fit:  [начало] ──────────────────→ [конец]\n            ↑ каждый раз начинаем отсюда\n\nNext Fit:   ... → [блок4][ЗДЕСЬ искали прошлый раз][блок6]...\n            ↓ следующий поиск начинается отсюда → круговой обход</pre><p><strong>Плюсы Next Fit:</strong></p><ul><li>Не скапливаются мелкие фрагменты в начале списка</li><li>Равномернее использует всю память</li><li>Немного быстрее на больших списках</li></ul>",
+                106: '<p>Идеальная система безопасности:</p><ul><li><strong>Непреодолимые барьеры</strong> для несанкционированного доступа</li><li><strong>Прозрачна</strong> для легитимного пользователя — не мешает работе</li><li><strong>Нет единой точки отказа</strong> — эшелонированная защита (defense in depth)</li><li><strong>Поддерживает аудит</strong> — фиксирует все действия</li><li><strong>Восстанавливается</strong> после инцидентов</li><li><strong>Минимальные накладные расходы</strong></li></ul><div class="tip">💡 Идеальной нет. Всегда компромисс: безопасность / удобство / производительность. Задача — сделать атаку дороже защищаемых данных.</div>',
+                107: "<ul><li>Стоимость защиты &lt; Ценность защищаемых данных</li><li>Ожидаемая выгода атакующего &lt; Стоимость и риск атаки</li></ul><pre>Плохо: данные = 10K руб., защита = 1M руб. → бессмысленно\nПлохо: данные = 10M руб., защита = 1K руб. → слишком легко взломать\nХорошо: стоимость атаки > потенциальная выгода для атакующего</pre><p>Защита выбирается по <em>реальной модели угроз</em>, а не делается максимально сложной ради сложности.</p>",
+                108: '<ul><li><strong>Многоуровневость (Defense in Depth)</strong> — несколько независимых слоёв. Взломан один → остальные задерживают.</li><li><strong>Минимальные привилегии</strong> — субъект имеет только необходимые права, не больше.</li><li><strong>Разделение обязанностей</strong> — критические операции требуют участия нескольких сторон.</li><li><strong>Открытый дизайн</strong> — не "security through obscurity", а криптография и проверяемые протоколы.</li><li><strong>Полный контроль</strong> — каждое обращение к ресурсу проверяется, нет backdoor.</li><li><strong>Психологическая приемлемость</strong> — слишком неудобная защита → пользователи обходят.</li><li><strong>Аудит и журналирование</strong> — возможность расследовать инциденты.</li></ul>',
+                109: '<p><strong>Аутентификация</strong> — подтверждение того, что субъект <em>является тем, за кого себя выдаёт</em>.</p><p><strong>Три фактора:</strong></p><ul><li><strong>Знание</strong> — пароль, PIN, секретный вопрос</li><li><strong>Владение</strong> — физический токен, смарт-карта, OTP, телефон</li><li><strong>Биометрия</strong> — отпечаток, лицо, радужка</li></ul><p><strong>MFA/2FA</strong> — требует двух и более факторов разных категорий. Компрометация одного не даёт доступа.</p><div class="tip">💡 Аутентификация ≠ Авторизация!\nАутентификация: "кто ты?" → доказываешь личность\nАвторизация: "что тебе можно?" → проверяем права</div>',
+                110: "<ul><li><strong>Ограничение попыток</strong> — блокировка после N неудачных</li><li><strong>Нарастающие задержки</strong> — каждая попытка медленнее предыдущей</li><li><strong>CAPTCHA</strong> — нельзя автоматизировать перебор</li><li><strong>Salted hash</strong> — <code>hash(password + random_salt)</code>. Соль индивидуальна → rainbow tables бесполезны, одинаковые пароли дают разные хэши</li><li><strong>Медленные KDF</strong> — Argon2, scrypt, bcrypt, PBKDF2. Намеренно медленные (тысячи итераций) → перебор 1M паролей займёт годы</li><li><strong>Проверка по базам утёкших</strong> — HaveIBeenPwned API</li><li><strong>Мониторинг аномалий</strong> — попытки из другой страны, с новых IP</li><li><strong>2FA/MFA</strong> — знают пароль, но без второго фактора не войти</li></ul>",
+                111: "<p><strong>Авторизация</strong> — проверка прав аутентифицированного субъекта на выполнение запрашиваемой операции над объектом.</p><p>Примеры:</p><ul><li>Mike хочет читать <code>/home/alice/secret.txt</code> → нет прав → отказано</li><li>Mike хочет читать <code>/home/mike/notes.txt</code> → есть права → разрешено</li><li>Mike хочет выполнить <code>shutdown</code> → не root → отказано</li></ul><p>Результат зависит от: прав пользователя, групп, ролей, ACL объекта, политик системы.</p>",
+                112: "<ul><li><strong>ACL</strong> — у каждого объекта список субъектов с правами</li><li><strong>Capability</strong> — у субъекта список объектов с правами (токен)</li><li><strong>RBAC</strong> — права назначаются ролям, пользователи получают роли. Проще управлять: сменил роль → изменились все права.</li><li><strong>MAC</strong> — централизованная политика, метки секретности. Пользователи не могут менять права. SELinux, военные системы.</li><li><strong>DAC</strong> — владелец сам управляет правами. Классический Unix (chmod).</li></ul><p><strong>Принцип</strong>: по умолчанию — запрет. Доступ разрешается только явно.</p>",
+                113: "<p><strong>ACL (Access Control List)</strong> — список, привязанный к объекту. Каждая запись: субъект + разрешённые/запрещённые операции.</p><pre>Файл report.pdf → ACL:\n  (alice,       READ | WRITE)\n  (bob,         READ)\n  (group devs,  READ)\n  (EVERYONE,    DENY ALL)  ← по умолчанию запрет</pre><p><strong>Unix ACL (упрощённая):</strong> owner / group / others × r/w/x:</p><pre>-rwxr-xr-- 1 mike devs 1024 ... file.sh\n ↑↑↑ owner: rwx\n    ↑↑↑ group devs: r-x\n       ↑↑↑ others: r--</pre><p>Расширенные POSIX ACL — произвольные пользователи/группы (<code>setfacl/getfacl</code>).</p>",
+                114: '<p><strong>Capability / Privilege</strong> — защищённый токен в контексте субъекта, дающий право на конкретную операцию независимо от обычных прав на файлы.</p><p><strong>Capability-based security:</strong> токен = "билет" на доступ. Привязан к субъекту (vs ACL — к объекту). Можно передавать.</p><p><strong>Пример в Unix: файловый дескриптор</strong></p><pre>fd = open("secret.txt")  ← получили capability\n                          ← права проверяются один раз при открытии\nread(fd, buf, n)          ← дальше только по дескриптору, без проверки имени\nsendmsg(other_proc, fd)   ← можно передать другому процессу!</pre><p><strong>Linux capabilities</strong> (разбивка root-прав):</p><ul><li><code>CAP_NET_BIND_SERVICE</code> — порты &lt;1024</li><li><code>CAP_KILL</code> — убивать любые процессы</li><li><code>CAP_SYS_ADMIN</code> — монтирование ФС и другие sys операции</li></ul>',
+                115: "<p><strong>Ресурсные квоты</strong> — ограничения на потребление ресурсов пользователем, группой или контейнером.</p><p>Типы:</p><ul><li>Дисковое пространство (soft/hard limit)</li><li>RAM (<code>ulimit -v</code>, cgroups)</li><li>CPU (cgroups в Linux)</li><li>Число процессов (<code>ulimit -u</code>)</li><li>Открытые файлы (<code>ulimit -n</code>)</li><li>Сетевой трафик</li></ul><p>Зачем:</p><ul><li>Предотвращают монополию одного пользователя</li><li>Защита от fork bomb или бесконечной записи</li><li>Справедливость в многопользовательских системах</li><li>Изоляция контейнеров (Docker использует cgroups)</li></ul>",
+                116: '<ul><li><strong>FDE (Full Disk Encryption)</strong> — BitLocker, LUKS. Украли ноутбук → без ключа нечитаемо.</li><li><strong>Сетевое шифрование</strong> — TLS. Перехватили трафик → видят шифртекст.</li><li><strong>Пароли</strong> — только salted hash, никогда открытым текстом.</li><li><strong>Аутентификация</strong> — цифровые подписи, сертификаты (SSH, HTTPS).</li><li><strong>Резервные копии</strong> — зашифрованный бэкап → утечка не страшна.</li><li><strong>Secure Boot</strong> — подписанные загрузчик и ядро → нельзя подменить.</li></ul><div class="tip">💡 ACL защищает от несанкционированного доступа через ОС. Шифрование — от физического доступа к носителю.</div>',
+                117: "<ul><li><strong>Симметричные</strong>: один ключ K для шифрования И дешифрования. Быстрые (аппаратное AES-NI). AES, ChaCha20, DES (устарел).<br><strong>Главная проблема</strong>: как безопасно передать ключ? Курица и яйцо.</li><li><strong>Асимметричные</strong>: пара ключей — public + private. Зашифровано public → расшифровать только private. В 100-1000 раз медленнее. RSA, ECDSA, ECDH.<br><strong>Решают проблему обмена</strong>: public публикуем всем, private — в секрете.</li></ul>",
+                118: "<p><strong>Симметричные:</strong> большие объёмы данных — файлы, диски, VPN, HTTPS-сессия после установления. AES-256-GCM — стандарт.</p><p><strong>Асимметричные:</strong> обмен симметричным ключом (TLS handshake), цифровая подпись, аутентификация (SSH, сертификаты). Малые объёмы.</p><p><strong>На практике — гибрид:</strong></p><pre>1. Alice и Bob: ECDH → вычисляем общий сессионный ключ K\n2. Далее: всё шифруем AES с ключом K\n← Именно так работает TLS (HTTPS, SSH)</pre>",
+                119: "<p><strong>Ограничения симметричных:</strong></p><ul><li><strong>Проблема распределения ключей</strong> — как передать K по небезопасному каналу? Курица и яйцо.</li><li>Для N пользователей нужно N(N-1)/2 ключей</li><li>Нет неотказуемости — оба знают K, нельзя доказать кто подписал</li></ul><p><strong>Схема шифрования/дешифрования:</strong></p><pre>Отправитель:                          Получатель:\nplaintext P                           шифртекст C\n     │                                      │\n     ↓                                      ↓\nE(K, P) → C ──── канал связи ────→ D(K, C) → P\n\nОдин и тот же секрет K у обеих сторон</pre>",
+                120: "<pre>Шаг 1: Bob генерирует ключевую пару:\n  Kpub (открытый) ── публикует всем\n  Kpriv (закрытый) ── хранит только Bob\n\nШаг 2: Alice шифрует сообщение открытым ключом Bob:\n  C = E(Kpub_Bob, plaintext)\n  ← только Bob может расшифровать!\n\nШаг 3: Отправляем C по сети\n  (перехватчик видит только C)\n\nШаг 4: Bob расшифровывает:\n  P = D(Kpriv_Bob, C)</pre><p>На практике так шифруют не данные (медленно), а <em>симметричный сессионный ключ K</em>. Данные — AES с ключом K.</p>",
+                121: "<p><strong>Цифровая подпись (аутентификация + целостность):</strong></p><pre>Alice создаёт подпись:\n  h = hash(message)\n  signature = E(Kpriv_Alice, h)     ← шифруем хэш закрытым ключом\nОтправляет: message + signature\n\nBob проверяет:\n  h' = D(Kpub_Alice, signature)     ← расшифровываем открытым\n  h'' = hash(message)\n  h' == h'' ? → подпись верна ✓</pre><p><strong>Challenge-Response:</strong></p><pre>Сервер: \"Докажи что ты Alice\" → посылает nonce (случайное число)\nAlice:   sig = E(Kpriv_Alice, nonce)\nСервер:  D(Kpub_Alice, sig) == nonce ? → доказала владение Kpriv ✓</pre><p>Используется в SSH, TLS, HTTPS-сертификатах.</p>",
+                122: "<p><strong>Хэш-функция</strong> — данные произвольного размера → дайджест фиксированного размера.</p><p><strong>Свойства:</strong></p><ul><li>Детерминированность: одни данные → всегда одинаковый хэш</li><li>Необратимость: из хэша нельзя восстановить данные</li><li>Лавинный эффект: 1 бит изменился → полностью другой хэш</li><li>Устойчивость к коллизиям: практически невозможно найти два входа с одинаковым хэшем</li></ul><p><strong>Применения в ОС:</strong></p><ul><li><strong>Пароли</strong>: хранится <code>salt + hash(password + salt)</code>, никогда открытый текст</li><li><strong>Целостность файлов</strong>: SHA256 дистрибутива → проверка подмены</li><li><strong>Цифровая подпись</strong>: подписываем хэш документа (быстро), а не весь документ</li><li><strong>HMAC</strong>: <code>hash(key + message)</code> — аутентификация без асимметрики</li><li><strong>Secure Boot</strong>: хэши загрузчика и ядра проверяются при старте</li></ul><p>Актуальные: <strong>SHA-256, SHA-3</strong>. Устаревшие (не использовать для защиты): MD5, SHA-1.</p>",
+            };
+            const questions = [
+                [1, "Что такое ОС?"],
+                [2, "Функции ОС как виртуальной машины"],
+                [3, "Функции ОС по управлению ресурсами"],
+                [4, "Характеристики платформы Win32"],
+                [5, "Вытесняющая и кооперативная многозадачность"],
+                [6, "Изолированное и единое адресное пространство"],
+                [7, "Что такое виртуальная память?"],
+                [8, "Интерактивные и пакетные системы"],
+                [9, "Система, управляемая событиями"],
+                [10, "Функциональные компоненты ОС"],
+                [11, "Управление процессами. Схема переходов состояний"],
+                [12, "Что такое блокировка процессов?"],
+                [13, "Что такое прерывание?"],
+                [14, "Состояние готовности для процесса"],
+                [15, "Что такое планирование?"],
+                [16, "Критерии планирования"],
+                [17, "Требования к алгоритмам планирования"],
+                [18, "Параметры планирования"],
+                [19, "Краткосрочное, долгосрочное, среднесрочное планирование"],
+                [20, "Вытесняющее и кооперативное планирование"],
+                [21, "Динамические параметры краткосрочного планирования"],
+                [22, "Статические параметры долгосрочного планирования"],
+                [23, "Статические и динамические параметры"],
+                [24, "FCFS — алгоритм. Плюсы и минусы"],
+                [25, "Round Robin (RR)"],
+                [26, "Квант процессорного времени"],
+                [27, "CPU Burst"],
+                [28, "RR при больших и малых квантах"],
+                [29, "SJF. Вытесняющий вариант (SRTF)"],
+                [
+                    30,
+                    "Гарантированное планирование. Коэффициент справедливости",
+                ],
+                [31, "Что такое приоритет?"],
+                [32, "Критерии выбора приоритета"],
+                [33, "Проблемы приоритетного планирования и решения"],
+                [34, "Алгоритм многоуровневых очередей"],
+                [35, "Многоуровневые очереди с обратной связью"],
+                [36, "Поток и процесс"],
+                [37, "Контекст процесса"],
+                [38, "Проблемы многозадачности"],
+                [39, "Чередование и перемешивание"],
+                [40, "Что такое синхронизация?"],
+                [41, "Потокобезопасный объект"],
+                [42, "Синхронное и асинхронное взаимодействие"],
+                [43, "Объекты синхронизации"],
+                [44, "Модель работы с объектом синхронизации"],
+                [45, "Проблемы синхронизации и решения"],
+                [46, "Гармонически взаимодействующие потоки"],
+                [47, "Примитивы передачи данных"],
+                [48, "Event-driven системы и гармонические потоки"],
+                [49, "Задача поставщик-потребитель"],
+                [50, "Lock-Free алгоритмы"],
+                [51, "Операция CAS"],
+                [52, "Ожидание в блокирующих и неблокирующих алгоритмах"],
+                [53, "Загрузочный модуль"],
+                [54, "Задачи при загрузке программы в память"],
+                [55, "Абсолютная загрузка программы"],
+                [56, "Относительная загрузка. Способы адресации"],
+                [57, "Динамические и статические библиотеки"],
+                [58, "Последовательность загрузки ОС"],
+                [59, "Загрузочный монитор"],
+                [60, "BIOS"],
+                [61, "Сервисы BIOS"],
+                [62, "Бутсектор и первичный загрузчик"],
+                [63, "Bootstrap"],
+                [64, "MBR и его назначение"],
+                [65, "Файловая система: функции и структура"],
+                [66, "Размещение непрерывными блоками"],
+                [67, "Размещение в виде связного списка"],
+                [68, "Размещение через FAT"],
+                [69, "Размещение через i-узлы"],
+                [70, "Реализация каталогов"],
+                [71, "Кэш и хэш-таблицы для каталогов"],
+                [72, "Совместное использование файлов (DAG)"],
+                [73, "Жёсткие ссылки (hard link)"],
+                [74, "Символические ссылки (symlink)"],
+                [75, "Журнальная файловая система"],
+                [
+                    76,
+                    "Преимущества журналирования. Идемпотентность и атомарность",
+                ],
+                [77, "Виртуальные файловые системы (VFS)"],
+                [78, "Основные идеи по управлению памятью"],
+                [79, "Функции ОС по управлению памятью"],
+                [80, "Распределение памяти фиксированными блоками"],
+                [81, "Плюсы и минусы фиксированных блоков"],
+                [82, "Стратегии поиска свободного блока"],
+                [83, "Swapping"],
+                [84, "Распределение динамическими блоками"],
+                [85, "Проблема фрагментации"],
+                [86, "Менеджер памяти при динамическом распределении"],
+                [87, "Страничная организация памяти"],
+                [88, "Сегмент и страница"],
+                [89, "Трансляция логического адреса в физический"],
+                [90, "Дескриптор страницы (PTE)"],
+                [91, "Последовательность доступа к странице"],
+                [92, "Пул страниц"],
+                [93, "Свойства страничной организации"],
+                [94, "Виртуальная память"],
+                [95, "Схема доступа к виртуальной памяти"],
+                [
+                    96,
+                    "Задачи страничного обмена. Влияние на производительность",
+                ],
+                [97, "Виртуальная память через страницы vs Swapping"],
+                [98, "Критерии поиска жертвы"],
+                [99, "Стратегии поиска жертвы"],
+                [100, "Стратегия LRU"],
+                [101, "Clock-алгоритм"],
+                [102, "Запуск приложения: точка зрения виртуальной памяти"],
+                [103, "Внешняя и внутренняя фрагментация"],
+                [104, "Борьба с фрагментацией"],
+                [105, "Стратегии поиска свободного блока. Next Fit"],
+                [106, "Идеальная система безопасности"],
+                [107, "Принцип разумной достаточности"],
+                [108, "Критерии построения системы безопасности"],
+                [109, "Аутентификация"],
+                [110, "Способы борьбы с подбором пароля"],
+                [111, "Авторизация"],
+                [112, "Реализация авторизации"],
+                [113, "ACL"],
+                [114, "Полномочия (Capabilities)"],
+                [115, "Ресурсные квоты"],
+                [116, "Зачем шифрование в ОС?"],
+                [117, "Симметричные и асимметричные алгоритмы шифрования"],
+                [118, "Применения симметричного и асимметричного шифрования"],
+                [119, "Ограничения симметричных. Схема шифровки-дешифровки"],
+                [120, "Схема шифрования с открытым ключом"],
+                [121, "Аутентификация с открытым ключом"],
+                [122, "Хэш-функция и применение в шифровании"],
+            ];
+            const topics = [
+                { name: "Введение", start: 1, end: 10 },
+                { name: "Пр. База", start: 11, end: 23 },
+                { name: "Пр. Алгоритмы", start: 24, end: 35 },
+                { name: "Многопоточка", start: 36, end: 52 },
+                { name: "Файловые системы", start: 53, end: 77 },
+                { name: "ОЗУ", start: 78, end: 105 },
+                { name: "Безопасность", start: 106, end: 122 },
+            ];
+
+            const KNOWN_KEY = "os_v3";
+            let K = new Set(
+                JSON.parse(localStorage.getItem(KNOWN_KEY) || "[]"),
+            );
+            let fo = false;
+            function saveK() {
+                localStorage.setItem(KNOWN_KEY, JSON.stringify([...K]));
+                up();
+            }
+            function togK(n) {
+                K.has(n) ? K.delete(n) : K.add(n);
+                saveK();
+                const c = document.getElementById("c" + n);
+                if (c) {
+                    c.classList.toggle("known", K.has(n));
+                    c.querySelector(".btn-know").textContent = K.has(n)
+                        ? "✓ Знаю"
+                        : "Знаю";
+                }
+            }
+            function up() {
+                const t = 122,
+                    k = K.size;
+                document.getElementById("pg").textContent = k + " / " + t;
+                document.getElementById("progress-fill").style.width =
+                    (k / t) * 100 + "%";
+                const tp = document.getElementById("tp");
+                if (tp) tp.textContent = k + " / " + t;
+            }
+            function card(n, t) {
+                const k = K.has(n),
+                    an = A[n] || "";
+                return `<div class="q-card${k ? " known" : ""}" id="c${n}"><div class="q-header" onclick="tog(${n})"><span class="q-num">#${n}</span><span class="q-title">${t}</span><span class="q-actions"><button class="btn-know" onclick="event.stopPropagation();togK(${n})">${k ? "✓ Знаю" : "Знаю"}</button><span class="chevron">▶</span></span></div><div class="q-body">${an}</div></div>`;
+            }
+            function tog(n) {
+                document.getElementById("c" + n).classList.toggle("open");
+            }
+            function expandAll() {
+                document
+                    .querySelectorAll(".q-card")
+                    .forEach((c) => c.classList.add("open"));
+            }
+            function collapseAll() {
+                document
+                    .querySelectorAll(".q-card")
+                    .forEach((c) => c.classList.remove("open"));
+            }
+            function togFilter() {
+                fo = !fo;
+                document.getElementById("fu").classList.toggle("active", fo);
+                document.querySelectorAll(".q-card").forEach((c) => {
+                    const n = parseInt(c.id.slice(1));
+                    c.style.display = fo && K.has(n) ? "none" : "";
+                });
+            }
+            function togSide() {
+                const s = document.getElementById("sidebar"),
+                    o = document.getElementById("ov");
+                s.classList.toggle("open");
+                o.classList.toggle("show");
+            }
+            function closeSide() {
+                document.getElementById("sidebar").classList.remove("open");
+                document.getElementById("ov").classList.remove("show");
+            }
+            function render(i) {
+                document
+                    .querySelectorAll(".tb")
+                    .forEach((b, j) => b.classList.toggle("active", j === i));
+                const t = topics[i];
+                document.getElementById("tt").textContent = t.name;
+                document.getElementById("tr").textContent =
+                    `Вопросы ${t.start}–${t.end}`;
+                const h = document.getElementById("mobile-topbar-title");
+                if (h) h.textContent = t.name;
+                fo = false;
+                document.getElementById("fu").classList.remove("active");
+                const qs = questions.filter(
+                    (q) => q[0] >= t.start && q[0] <= t.end,
+                );
+                document.getElementById("qc").innerHTML = qs
+                    .map((q) => card(q[0], q[1]))
+                    .join("");
+                document.getElementById("sr").style.display = "none";
+                document.getElementById("tc").style.display = "";
+                closeSide();
+                document.getElementById("main").scrollTo(0, 0);
+            }
+            function doSearch(v) {
+                v = v.trim().toLowerCase();
+                const sr = document.getElementById("sr"),
+                    tc = document.getElementById("tc");
+                if (!v) {
+                    sr.style.display = "none";
+                    tc.style.display = "";
+                    return;
+                }
+                const rs = questions.filter(
+                    (q) =>
+                        q[1].toLowerCase().includes(v) ||
+                        (A[q[0]] || "").toLowerCase().includes(v) ||
+                        String(q[0]) === v,
+                );
+                sr.style.display = "";
+                tc.style.display = "none";
+                sr.innerHTML =
+                    `<div class="topic-header"><h2>Поиск: «${v}»</h2><div class="range">${rs.length} результатов</div></div>` +
+                    (rs.length
+                        ? rs.map((q) => card(q[0], q[1])).join("")
+                        : '<p style="color:var(--text2);padding:20px">Ничего не найдено</p>');
+            }
+            const tl = document.getElementById("topic-list");
+            topics.forEach((t, i) => {
+                const cnt = questions.filter(
+                    (q) => q[0] >= t.start && q[0] <= t.end,
+                ).length;
+                const b = document.createElement("button");
+                b.className = "topic-btn tb";
+                b.innerHTML = `${t.name}<span class="topic-badge">${cnt}</span>`;
+                b.onclick = () => render(i);
+                tl.appendChild(b);
+            });
+            up();
+            render(0);
+        </script>
+    </body>
+</html>
